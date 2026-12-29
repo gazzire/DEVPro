@@ -13,3 +13,5 @@ python -m devpro C:\path\to\project
 ```
 
 Acha chaves e senhas escritas no código. A linha com `devpro: ok` é aceita.
+
+- Python: injeção de SQL, `eval`, `shell=True`, certificado desligado, `pickle`, `yaml.load`.

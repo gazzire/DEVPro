@@ -1,4 +1,5 @@
 """Review of source code by fixed rules. Nothing is run and no source text is copied into the result."""
+import ast
 import os
 import re
 from pathlib import Path
@@ -17,6 +18,62 @@ def mask(secret):
     return secret[:4] + "…" + f"({len(secret)} chars, hidden)"
 
 
+def _name(node):
+    if isinstance(node, ast.Attribute):
+        return f"{_name(node.value)}.{node.attr}"
+    return node.id if isinstance(node, ast.Name) else ""
+
+
+def _built(node):
+    """True when a text is assembled from pieces at run time."""
+    if isinstance(node, ast.JoinedStr):
+        return any(isinstance(part, ast.FormattedValue) for part in node.values)
+    if isinstance(node, ast.BinOp):
+        return not all(isinstance(side, ast.Constant) for side in (node.left, node.right))
+    return isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "format"
+
+
+def _call(node):
+    name = _name(node.func)
+    last = name.rsplit(".", 1)[-1]
+    first = node.args[0] if node.args else None
+    keys = {k.arg: k.value for k in node.keywords}
+    value = lambda key: getattr(keys.get(key), "value", None)
+    if last in ("execute", "executemany", "executescript") and first is not None and _built(first):
+        yield "alta", "Consulta ao banco montada juntando texto (injeção de SQL)", "Passe os valores como parâmetros: execute(sql, (valor,))"
+    if name in ("eval", "exec") and first is not None and not isinstance(first, ast.Constant):
+        yield "alta", f"{name} roda texto como código", "Troque por ast.literal_eval ou por uma lista de opções permitidas"
+    if name.startswith("subprocess.") and value("shell") is True:
+        yield "alta", "Comando rodado pelo terminal (shell=True)", "Passe o comando como lista e tire o shell=True"
+    if name == "os.system" and first is not None and not isinstance(first, ast.Constant):
+        yield "alta", "Comando do sistema montado em tempo de execução", "Use subprocess.run com uma lista"
+    if name in ("pickle.load", "pickle.loads"):
+        yield "média", "pickle pode executar código escondido no arquivo", "Para dados de fora, use json"
+    if name == "yaml.load" and "Loader" not in keys and len(node.args) < 2:
+        yield "média", "yaml.load sem Loader", "Use yaml.safe_load"
+    if "verify" in keys and value("verify") is False:
+        yield "alta", "Conferência do certificado desligada (verify=False)", "Tire o verify=False"
+
+
+def python_rules(text):
+    """(line, severity, problem, fix) of a Python file."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as error:
+        yield error.lineno or 1, "média", "O Python não conseguiu ler o arquivo (erro de escrita ou versão mais nova)", "Rode o arquivo e corrija a linha"
+        return
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            for found in _call(node):
+                yield (node.lineno, *found)
+        elif isinstance(node, ast.ExceptHandler) and node.type is None:
+            yield node.lineno, "baixa", "except sem tipo esconde qualquer erro", "Diga qual erro esperar: except OSError"
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for default in node.args.defaults + node.args.kw_defaults:
+                if isinstance(default, (ast.List, ast.Dict, ast.Set)):
+                    yield default.lineno, "média", "Lista ou dicionário como valor padrão é dividido entre as chamadas", "Use None e crie dentro da função"
+
+
 def secret_rules(text):
     for number, line in enumerate(text.splitlines(), 1):
         key = SECRET.search(line)
@@ -29,6 +86,8 @@ def secret_rules(text):
 def check(text, suffix):
     """Findings of one file. A line with 'devpro: ok' was accepted by the author."""
     found = list(secret_rules(text))
+    if suffix == ".py":
+        found += python_rules(text)
     lines = text.splitlines()
     return [f for f in found if "devpro: ok" not in "".join(lines[f[0] - 1:f[0]])]
 
