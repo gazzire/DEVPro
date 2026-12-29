@@ -5,9 +5,11 @@ import re
 import subprocess
 from pathlib import Path
 
+from devpro import php
+
 
 SKIP = {".git", "node_modules", "dist", "build", "venv", ".venv", "vendor", "__pycache__", "target", "bin", "obj"}
-CODE = {".py", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".html", ".vue", ".json", ".env", ".yml", ".yaml", ".toml", ".ini"}
+CODE = {".py", ".php", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".html", ".vue", ".json", ".env", ".yml", ".yaml", ".toml", ".ini"}
 LIMIT = 1_000_000
 ORDER = ("alta", "média", "baixa")
 PASSWORD = re.compile(r"""(?i)\b\w*(?:password|passwd|senha|secret|api_?key|token)\w*["']?\s*[:=]\s*["'](?!__\w+__["'])([^"'\s{}$<>]{6,})["']""")
@@ -114,6 +116,8 @@ def check(text, suffix):
     found = list(secret_rules(text))
     if suffix == ".py":
         found += python_rules(text)
+    elif suffix == ".php":
+        found += php.rules(text)
     elif suffix in WEB:
         found += web_rules(text)
     lines = text.splitlines()
