@@ -10,6 +10,7 @@ requires-python = ">=3.10"
 
 [project.scripts]
 devpro = "devpro.cli:main"
+devpro-mcp = "devpro.mcp:serve"
 
 [tool.setuptools]
 packages = ["devpro"]
