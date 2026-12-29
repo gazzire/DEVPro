@@ -5,3 +5,11 @@
 Revisor de código que roda no seu computador. Python 3.10+, sem instalar mais nada.
 
 O código revisado nunca é executado, e senhas e chaves encontradas aparecem escondidas.
+
+## Usar
+
+```powershell
+python -m devpro C:\path\to\project
+```
+
+Acha chaves e senhas escritas no código. A linha com `devpro: ok` é aceita.

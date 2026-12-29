@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "devpro"
+version = "0.1.0"
+description = "Code review by fixed rules"
+requires-python = ">=3.10"
+
+[project.scripts]
+devpro = "devpro.cli:main"
+
+[tool.setuptools]
+packages = ["devpro"]
