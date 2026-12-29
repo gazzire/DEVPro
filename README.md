@@ -17,7 +17,7 @@ Finds keys and passwords written in the code. A line with `devpro: ok` is accept
 - Python: SQL injection, `eval`, `shell=True`, disabled certificate check, `pickle`, `yaml.load`.
 - `--changes` looks only at what changed since the last commit; `--changes main`, at the whole branch.
 - Web (JS, TS, HTML, Vue): XSS, SQL built from text, `eval`, disabled certificate check, `debugger`.
-- PHP and WordPress: SQL injection.
+- PHP and WordPress: SQL injection, unescaped output (XSS).
 
 ## Use from an assistant
 
