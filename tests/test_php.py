@@ -30,6 +30,13 @@ class Php(unittest.TestCase):
                     "__('Select a date', $domain);",
                     'foreach ($wpdb->get_results("SELECT a FROM $t", ARRAY_A) as $p) $m[$p["a"]] = $p;'])
 
+    def test_xss(self):
+        self.check("XSS",
+                   ["echo $_GET['q'];", '<input value="<?= $_POST[\'name\'] ?>">', "echo 'Oi ' . $_REQUEST['n'];",
+                    'echo $_SERVER["PHP_SELF"];'],
+                   ["echo esc_html($_GET['q']);", "echo htmlspecialchars(trim($_GET['q']), ENT_QUOTES);",
+                    "echo isset($_GET['a']) ? 'on' : '';", "echo (int) $_GET['page'];", "echo sanitize_url($_GET['to']);", "$q = $_GET['q'];"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -43,3 +43,17 @@ def sql(code):
         if VALUE.search(statement):
             yield (_line(code, found.start()), "alta", "Consulta ao banco montada juntando texto (injeção de SQL)",
                    "Use $wpdb->prepare() ou consultas com parâmetros (PDO)")
+
+
+OUTPUT = re.compile(r"(?:\becho\b|\bprint\b|<\?=)([^;\n]*?)(?=;|\?>|$)", re.M)
+CLEANED = re.compile(r"\b(?:esc_\w+|htmlspecialchars|htmlentities|intval|absint|floatval|sanitize_url|wp_kses\w*|urlencode|rawurlencode|count|isset|empty)"
+                     r"\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|\(\s*(?:int|float|bool)\s*\)\s*\$_\w+(?:\[[^\]]*\])*")
+OUTSIDE = re.compile(r"""\$_(?:GET|POST|REQUEST|COOKIE)\b|\$_SERVER\s*\[\s*["'](?:PHP_SELF|REQUEST_URI|QUERY_STRING|HTTP_\w+)""")
+
+
+@rule
+def xss(code):
+    for found in OUTPUT.finditer(code):
+        if OUTSIDE.search(CLEANED.sub("", found.group(1))):
+            yield (_line(code, found.start()), "alta", "Dado de fora mostrado na página sem limpar (XSS)",
+                   "Limpe na saída: esc_html(), esc_attr() ou htmlspecialchars()")
