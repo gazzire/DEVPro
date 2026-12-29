@@ -104,3 +104,15 @@ def permission(code):
         for found in AJAX.finditer(code):
             yield (_line(code, found.start()), "média", "Ação AJAX: não achei conferência de permissão neste arquivo",
                    "Chame current_user_can() dentro da função")
+
+
+MOVE = re.compile(r"(?<!function )(?<!->)(?<!::)\bmove_uploaded_file\s*\(")
+TYPE_CHECK = re.compile(r"\b(?:wp_check_filetype\w*|finfo_\w+|mime_content_type|getimagesize|exif_imagetype|pathinfo)\s*\(|\bnew\s+finfo\b")
+
+
+@rule
+def upload(code):
+    if not TYPE_CHECK.search(code):
+        for found in MOVE.finditer(code):
+            yield (_line(code, found.start()), "alta", "Arquivo enviado é salvo sem conferir o tipo",
+                   "Use wp_handle_upload(), ou aceite só as extensões de uma lista")

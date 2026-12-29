@@ -57,6 +57,13 @@ class Php(unittest.TestCase):
                    ["add_action('wp_ajax_nopriv_ver', 'ver');",
                     "add_action('wp_ajax_salvar', 's'); function s() { if (!current_user_can('manage_options')) wp_die(); }"])
 
+    def test_upload(self):
+        self.check("Arquivo enviado",
+                   ["move_uploaded_file($_FILES['f']['tmp_name'], $to);"],
+                   ["$t = wp_check_filetype($name); move_uploaded_file($tmp, $to);",
+                    "$e = pathinfo($name, PATHINFO_EXTENSION); move_uploaded_file($tmp, $to);",
+                    "// move_uploaded_file($a, $b);", "public function move_uploaded_file($from, $to) {}", "$fs->move_uploaded_file($a, $b);"])
+
 
 if __name__ == "__main__":
     unittest.main()
