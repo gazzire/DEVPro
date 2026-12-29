@@ -27,3 +27,5 @@ pip install .
 ```powershell
 claude mcp add devpro -- devpro-mcp
 ```
+
+Rules do not find logic mistakes: the [skill](skills/devpro/SKILL.md) has the assistant read the code too.
