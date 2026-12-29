@@ -71,3 +71,36 @@ def csrf(code):
     if found and WRITES.search(code) and not NONCE.search(code):
         yield (_line(code, found.start()), "média", "Grava dados do formulário e não achei conferência de origem neste arquivo (CSRF)",
                "Crie com wp_nonce_field() e confira com check_admin_referer()")
+
+
+ROUTE = re.compile(r"\bregister_rest_route\s*\(")
+OPEN = re.compile(r"""["']permission_callback["']\s*=>\s*["']__return_true["']""")
+WRITING = re.compile(r"\b(?:POST|PUT|PATCH|DELETE|CREATABLE|EDITABLE|DELETABLE|ALLMETHODS)\b")
+AJAX = re.compile(r"""\badd_action\s*\(\s*["']wp_ajax_(?!nopriv_)""")
+ALLOWED = re.compile(r"(?i)current_user_can|\w*(?:_can_|pode|checar|permiss|authori[sz]|autoriz)\w*\s*\(")
+
+
+def _call_text(code, start):
+    """From the opening parenthesis to the one that closes it."""
+    depth = 0
+    for position in range(start, len(code)):
+        depth += {"(": 1, ")": -1}.get(code[position], 0)
+        if depth == 0:
+            return code[start:position + 1]
+    return code[start:]
+
+
+@rule
+def permission(code):
+    for found in ROUTE.finditer(code):
+        call = _call_text(code, found.end() - 1)
+        line = _line(code, found.start())
+        if re.search(r"""["']callback["']""", call) and "permission_callback" not in call:
+            yield line, "alta", "Rota REST sem permission_callback", "Defina quem pode chamar, com current_user_can()"
+        elif OPEN.search(call) and WRITING.search(call):
+            yield (line, "média", "Rota REST que grava está aberta a qualquer pessoa (__return_true)",
+                   "Se não for pública de propósito, confira com current_user_can()")
+    if not ALLOWED.search(code):
+        for found in AJAX.finditer(code):
+            yield (_line(code, found.start()), "média", "Ação AJAX: não achei conferência de permissão neste arquivo",
+                   "Chame current_user_can() dentro da função")
