@@ -37,6 +37,14 @@ class Php(unittest.TestCase):
                    ["echo esc_html($_GET['q']);", "echo htmlspecialchars(trim($_GET['q']), ENT_QUOTES);",
                     "echo isset($_GET['a']) ? 'on' : '';", "echo (int) $_GET['page'];", "echo sanitize_url($_GET['to']);", "$q = $_GET['q'];"])
 
+    def test_csrf(self):
+        self.check("CSRF",
+                   ["update_option('cor', $_POST['cor']);", '$wpdb->insert($t, ["n" => $_POST["n"]]);'],
+                   ["check_admin_referer('salvar'); update_option('cor', $_POST['cor']);",
+                    "echo esc_html($_GET['q']);", "update_option('versao', '2');",
+                    "$x = $_GET['ver']; update_option('a', 1);",
+                    "gz_checar(); update_option('cor', $_POST['cor']);"])
+
 
 if __name__ == "__main__":
     unittest.main()

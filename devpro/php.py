@@ -57,3 +57,17 @@ def xss(code):
         if OUTSIDE.search(CLEANED.sub("", found.group(1))):
             yield (_line(code, found.start()), "alta", "Dado de fora mostrado na página sem limpar (XSS)",
                    "Limpe na saída: esc_html(), esc_attr() ou htmlspecialchars()")
+
+
+INPUT = re.compile(r"\$_(?:POST|REQUEST)\b")
+WRITES = re.compile(r"(?i)\b(?:update_option|delete_option|update_post_meta|update_user_meta|wp_insert_post|wp_update_post|wp_delete_post)\s*\("
+                    r"|\$wpdb->(?:insert|update|delete|replace)\s*\(|\binsert\s+into\b|\bdelete\s+from\b|\bupdate\s+\S+\s+set\b")
+NONCE = re.compile(r"(?i)nonce|check_admin_referer|check_ajax_referer|csrf|register_rest_route|\w*(?:checar|guard)\w*\s*\(")
+
+
+@rule
+def csrf(code):
+    found = INPUT.search(code)
+    if found and WRITES.search(code) and not NONCE.search(code):
+        yield (_line(code, found.start()), "média", "Grava dados do formulário e não achei conferência de origem neste arquivo (CSRF)",
+               "Crie com wp_nonce_field() e confira com check_admin_referer()")
