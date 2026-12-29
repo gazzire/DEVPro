@@ -17,7 +17,7 @@ Acha chaves e senhas escritas no código. A linha com `devpro: ok` é aceita.
 - Python: injeção de SQL, `eval`, `shell=True`, certificado desligado, `pickle`, `yaml.load`.
 - `--changes` olha só o que mudou desde o último commit; `--changes main`, o ramo todo.
 - Sites (JS, TS, HTML, Vue): XSS, SQL montado com texto, `eval`, certificado desligado, `debugger`.
-- PHP e WordPress: injeção de SQL, saída sem limpar (XSS), gravação sem nonce (CSRF), REST e AJAX sem conferir permissão.
+- PHP e WordPress: injeção de SQL, saída sem limpar (XSS), gravação sem nonce (CSRF), REST e AJAX sem conferir permissão, envio de arquivo sem conferir o tipo.
 
 ## Ligar ao assistente
 
