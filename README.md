@@ -5,3 +5,11 @@
 Code review that runs on your computer. Python 3.10+, no dependencies. The report is written in Portuguese.
 
 The reviewed code is never executed, and passwords and keys that are found are shown masked.
+
+## Use
+
+```powershell
+python -m devpro C:\path\to\project
+```
+
+Finds keys and passwords written in the code. A line with `devpro: ok` is accepted.
