@@ -17,3 +17,13 @@ Acha chaves e senhas escritas no código. A linha com `devpro: ok` é aceita.
 - Python: injeção de SQL, `eval`, `shell=True`, certificado desligado, `pickle`, `yaml.load`.
 - `--changes` olha só o que mudou desde o último commit; `--changes main`, o ramo todo.
 - Sites (JS, TS, HTML, Vue): XSS, SQL montado com texto, `eval`, certificado desligado, `debugger`.
+
+## Ligar ao assistente
+
+```powershell
+pip install .
+```
+
+```powershell
+claude mcp add devpro -- devpro-mcp
+```
