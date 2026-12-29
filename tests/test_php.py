@@ -45,6 +45,18 @@ class Php(unittest.TestCase):
                     "$x = $_GET['ver']; update_option('a', 1);",
                     "gz_checar(); update_option('cor', $_POST['cor']);"])
 
+    def test_permission(self):
+        self.check("REST",
+                   ["register_rest_route('a/v1', '/x', array('methods' => 'POST', 'callback' => 'f'));",
+                    "register_rest_route('a/v1', '/x', ['methods' => 'POST', 'callback' => 'f', 'permission_callback' => '__return_true']);"],
+                   ["register_rest_route('a/v1', '/x', ['permission_callback' => function () { return current_user_can('edit_posts'); }]);",
+                    "register_rest_route('a/v1', '/x', ['methods' => 'GET', 'permission_callback' => '__return_true']);",
+                    "register_rest_route($ns, $uri, $args);"])
+        self.check("AJAX",
+                   ["add_action('wp_ajax_salvar', 'salvar');"],
+                   ["add_action('wp_ajax_nopriv_ver', 'ver');",
+                    "add_action('wp_ajax_salvar', 's'); function s() { if (!current_user_can('manage_options')) wp_die(); }"])
+
 
 if __name__ == "__main__":
     unittest.main()
