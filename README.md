@@ -15,3 +15,4 @@ python -m devpro C:\path\to\project
 Finds keys and passwords written in the code. A line with `devpro: ok` is accepted.
 
 - Python: SQL injection, `eval`, `shell=True`, disabled certificate check, `pickle`, `yaml.load`.
+- `--changes` looks only at what changed since the last commit; `--changes main`, at the whole branch.
