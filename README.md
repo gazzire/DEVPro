@@ -35,6 +35,14 @@ python -m devpro C:\path\to\project --advisories
 
 This one uses the internet: library names and versions, never your code, are sent to the public [OSV](https://osv.dev) base.
 
+## Look at a public project
+
+```powershell
+python -m devpro --github owner/name
+```
+
+Downloads a copy (needs git), reviews it, checks its libraries and says whether the project accepts private reports. Nothing is run or attacked. A finding is a suspicion, not proof.
+
 ## Report a flaw responsibly
 
 ```powershell
