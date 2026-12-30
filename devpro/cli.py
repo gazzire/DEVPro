@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import __version__, deps, review
+from . import __version__, advisories, deps, review
 
 
 def main(argv=None):
@@ -11,12 +11,16 @@ def main(argv=None):
     parser.add_argument("--changes", nargs="?", const="HEAD", metavar="BASE",
                         help="só as linhas alteradas desde BASE (padrão: último commit)")
     parser.add_argument("--deps", action="store_true", help="lista as bibliotecas e versões do projeto")
+    parser.add_argument("--advisories", action="store_true",
+                        help="procura falhas conhecidas nas bibliotecas (envia só nomes e versões para osv.dev)")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
-        if args.deps:
+        if args.advisories:
+            print(advisories.check(args.target))
+        elif args.deps:
             print(deps.to_text(*deps.packages(args.target)))
         else:
             print(review.to_text(*review.review(args.target, args.changes)))

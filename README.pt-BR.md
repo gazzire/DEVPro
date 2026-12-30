@@ -27,6 +27,14 @@ python -m devpro C:\path\to\project --deps
 
 Lista as bibliotecas e versões exatas de `requirements*.txt`, `poetry.lock`, `uv.lock`, `package-lock.json` e `composer.lock`.
 
+Falhas conhecidas dessas bibliotecas, e a versão que corrige:
+
+```powershell
+python -m devpro C:\path\to\project --advisories
+```
+
+Esta usa a internet: só nomes e versões das bibliotecas, nunca o código, vão para a base pública [OSV](https://osv.dev).
+
 ## Ligar ao assistente
 
 ```powershell
