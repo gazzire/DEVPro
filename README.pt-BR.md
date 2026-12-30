@@ -19,6 +19,14 @@ Acha chaves e senhas escritas no código. A linha com `devpro: ok` é aceita.
 - Sites (JS, TS, HTML, Vue): XSS, SQL montado com texto, `eval`, certificado desligado, `debugger`.
 - PHP e WordPress: injeção de SQL, saída sem limpar (XSS), gravação sem nonce (CSRF), REST e AJAX sem conferir permissão, envio de arquivo sem conferir o tipo.
 
+## Bibliotecas
+
+```powershell
+python -m devpro C:\path\to\project --deps
+```
+
+Lista as bibliotecas e versões exatas de `requirements*.txt`, `poetry.lock`, `uv.lock`, `package-lock.json` e `composer.lock`.
+
 ## Ligar ao assistente
 
 ```powershell
