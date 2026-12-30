@@ -35,6 +35,14 @@ python -m devpro C:\path\to\project --advisories
 
 Esta usa a internet: só nomes e versões das bibliotecas, nunca o código, vão para a base pública [OSV](https://osv.dev).
 
+## Olhar um projeto público
+
+```powershell
+python -m devpro --github dono/nome
+```
+
+Baixa uma cópia (precisa do git), revisa, confere as bibliotecas e diz se o projeto aceita denúncia em particular. Nada é executado nem atacado. Apontamento é suspeita, não prova.
+
 ## Avisar uma falha com responsabilidade
 
 ```powershell
