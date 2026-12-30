@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import __version__, advisories, deps, review
+from . import __version__, advisories, deps, draft, review
 
 
 def main(argv=None):
@@ -13,12 +13,15 @@ def main(argv=None):
     parser.add_argument("--deps", action="store_true", help="lista as bibliotecas e versões do projeto")
     parser.add_argument("--advisories", action="store_true",
                         help="procura falhas conhecidas nas bibliotecas (envia só nomes e versões para osv.dev)")
+    parser.add_argument("--draft", metavar="ARQUIVO:LINHA", help="rascunho de denúncia particular de um apontamento")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
-        if args.advisories:
+        if args.draft:
+            print(draft.draft(args.target, args.draft))
+        elif args.advisories:
             print(advisories.check(args.target))
         elif args.deps:
             print(deps.to_text(*deps.packages(args.target)))
