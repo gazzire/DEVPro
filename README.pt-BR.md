@@ -35,6 +35,14 @@ python -m devpro C:\path\to\project --advisories
 
 Esta usa a internet: só nomes e versões das bibliotecas, nunca o código, vão para a base pública [OSV](https://osv.dev).
 
+## Avisar uma falha com responsabilidade
+
+```powershell
+python -m devpro C:\path\to\project --draft app/login.py:42
+```
+
+Escreve o rascunho (em inglês) de uma denúncia particular para um apontamento. Nada é enviado. Confirme a falha à mão antes, e avise em particular.
+
 ## Ligar ao assistente
 
 ```powershell

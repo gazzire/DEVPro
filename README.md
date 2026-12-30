@@ -35,6 +35,14 @@ python -m devpro C:\path\to\project --advisories
 
 This one uses the internet: library names and versions, never your code, are sent to the public [OSV](https://osv.dev) base.
 
+## Report a flaw responsibly
+
+```powershell
+python -m devpro C:\path\to\project --draft app/login.py:42
+```
+
+Writes a draft of a private report for one finding. Nothing is sent. Confirm the flaw by hand first, and report it in private.
+
 ## Use from an assistant
 
 ```powershell
