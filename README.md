@@ -20,6 +20,7 @@ Finds keys and passwords written in the code. A line with `devpro: ok` is accept
 - PHP and WordPress: SQL injection, unescaped output (XSS), forms saved without a nonce (CSRF), REST and AJAX without permission check, uploads without type check.
 - GitHub Actions: third party action not pinned to a commit, `write-all`, missing `permissions`, `secrets: inherit`, outside text inside a command (injection), `pull_request_target` running the sender's code, download piped to a shell, self-hosted runner on pull requests, job without time limit, retired commands.
 - PowerShell: text run as code, download and run, folders deleted from an empty variable, endless loops, a script reopening itself, disabled certificate check, syntax errors (PowerShell only reads the file).
+- Java and Android: SQL built from text, any certificate accepted, exposed WebView, commands built from text, weak hashing and encryption, swallowed errors, unsafe `AndroidManifest.xml`.
 
 ## Skills and MCP
 

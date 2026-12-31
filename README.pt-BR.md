@@ -20,6 +20,7 @@ Acha chaves e senhas escritas no código. A linha com `devpro: ok` é aceita.
 - PHP e WordPress: injeção de SQL, saída sem limpar (XSS), gravação sem nonce (CSRF), REST e AJAX sem conferir permissão, envio de arquivo sem conferir o tipo.
 - GitHub Actions: ação de terceiro sem commit fixo, `write-all`, falta de `permissions`, `secrets: inherit`, texto de fora dentro de comando (injeção), `pull_request_target` rodando código de quem mandou, download rodado direto, máquina própria em pedidos, tarefa sem limite de tempo, comandos aposentados.
 - PowerShell: texto rodado como código, baixar e executar, apagar pasta a partir de variável vazia, laço sem saída, script que reabre a si mesmo, certificado desligado, erro de escrita (o PowerShell só lê o arquivo).
+- Java e Android: SQL montado com texto, certificado aceito sem conferir, WebView exposta, comando montado com texto, hash e criptografia fracos, erro engolido, `AndroidManifest.xml` inseguro.
 
 ## Skills e MCP
 

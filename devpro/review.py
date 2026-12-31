@@ -5,12 +5,12 @@ import re
 import subprocess
 from pathlib import Path
 
-from devpro import actions, ai, auth, loops, php, powershell, screen
+from devpro import actions, ai, auth, java, loops, php, powershell, screen
 from devpro.parsed import parse
 
 
 SKIP = {".git", "node_modules", "dist", "build", "venv", ".venv", "vendor", "__pycache__", "target", "bin", "obj"}
-CODE = {".py", ".php", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".html", ".vue", ".json", ".env", ".yml", ".yaml", ".toml", ".ini", ".ps1", ".psm1"}
+CODE = {".py", ".php", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".html", ".vue", ".json", ".env", ".yml", ".yaml", ".toml", ".ini", ".ps1", ".psm1", ".java", ".xml"}
 LIMIT = 1_000_000
 ORDER = ("alta", "média", "baixa")
 PASSWORD = re.compile(r"""(?i)\b\w*(?:password|passwd|senha|secret|api_?key|token)\w*["']?\s*[:=]\s*["'](?!__\w+__["'])([^"'\s{}$<>]{6,})["']""")
@@ -134,6 +134,10 @@ def check(text, suffix):
         found += actions.rules(text)
     elif suffix in (".ps1", ".psm1"):
         found += powershell.rules(text)
+    elif suffix == ".java":
+        found += java.rules(text)
+    elif suffix == ".xml":
+        found += java.manifest_rules(text)
     elif suffix == ".php":
         found += php.rules(text)
     elif suffix in WEB:
