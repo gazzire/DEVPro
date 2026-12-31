@@ -2,7 +2,10 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, deps, draft, pins, public, review
+from . import __version__, advisories, agents, deps, draft, export, pins, public, review
+
+
+SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def main(argv=None):
@@ -19,6 +22,7 @@ def main(argv=None):
                         help="audita skills, configurações MCP e scripts de um assistente")
     parser.add_argument("--pin", action="store_true",
                         help="guarda como os arquivos estão, para o --agents avisar o que mudar")
+    parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão e --agents)")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
@@ -29,7 +33,7 @@ def main(argv=None):
         elif args.pin:
             print(pins.pin(args.target))
         elif args.agents:
-            print(agents.report(args.target))
+            print(SHAPES[args.format](*agents.audit(args.target)) if args.format else agents.report(args.target))
         elif args.draft:
             print(draft.draft(args.target, args.draft))
         elif args.advisories:
@@ -37,7 +41,7 @@ def main(argv=None):
         elif args.deps:
             print(deps.to_text(*deps.packages(args.target)))
         else:
-            print(review.to_text(*review.review(args.target, args.changes)))
+            print(SHAPES.get(args.format, review.to_text)(*review.review(args.target, args.changes)))
     except (OSError, ValueError) as error:
         print(f"devpro: {error}", file=sys.stderr)
         return 1
