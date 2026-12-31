@@ -8,6 +8,24 @@ from . import __version__, advisories, agents, deps, docs, draft, export, pins, 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
+def _report(args):
+    if args.github:
+        return public.look(args.github)
+    if args.pin:
+        return pins.pin(args.target)
+    if args.agents:
+        return SHAPES[args.format](*agents.audit(args.target)) if args.format else agents.report(args.target)
+    if args.draft:
+        return draft.draft(args.target, args.draft)
+    if args.advisories:
+        return advisories.check(args.target)
+    if args.docs:
+        return docs.to_text(*docs.check(args.target))
+    if args.deps:
+        return deps.to_text(*deps.packages(args.target))
+    return SHAPES.get(args.format, review.to_text)(*review.review(args.target, args.changes))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="devpro", description="Revisa código-fonte por regras fixas.")
     parser.add_argument("target", nargs="?", default=".", help="pasta do projeto ou arquivo")
@@ -24,27 +42,19 @@ def main(argv=None):
     parser.add_argument("--pin", action="store_true",
                         help="guarda como os arquivos estão, para o --agents avisar o que mudar")
     parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão e --agents)")
+    parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
-        if args.github:
-            print(public.look(args.github))
-        elif args.pin:
-            print(pins.pin(args.target))
-        elif args.agents:
-            print(SHAPES[args.format](*agents.audit(args.target)) if args.format else agents.report(args.target))
-        elif args.draft:
-            print(draft.draft(args.target, args.draft))
-        elif args.advisories:
-            print(advisories.check(args.target))
-        elif args.docs:
-            print(docs.to_text(*docs.check(args.target)))
-        elif args.deps:
-            print(deps.to_text(*deps.packages(args.target)))
+        report = _report(args)
+        if args.out:
+            with open(args.out, "x", encoding="utf-8") as file:  # never writes over an existing file
+                file.write(report + "\n")
+            print(f"Relatório salvo em {args.out}")
         else:
-            print(SHAPES.get(args.format, review.to_text)(*review.review(args.target, args.changes)))
+            print(report)
     except (OSError, ValueError) as error:
         print(f"devpro: {error}", file=sys.stderr)
         return 1

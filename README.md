@@ -93,3 +93,11 @@ python -m devpro C:\path\to\project --docs
 ```
 
 Compares the `.md` files with the project: broken links and files or folders that no longer exist, and commands (`python`, `node`, `npm run`) that point to nothing. It also lists options in the examples that the program does not accept, and options of the program that no page explains. Internet links are not opened. The report is in Portuguese.
+
+## Save the report
+
+```powershell
+python -m devpro C:\path\to\project --out report.txt
+```
+
+Writes the report to a new file. An existing file is never written over.

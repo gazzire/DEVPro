@@ -93,3 +93,11 @@ python -m devpro C:\path\to\project --docs
 ```
 
 Compara os arquivos `.md` com o projeto: links quebrados e arquivos ou pastas que não existem mais, e comandos (`python`, `node`, `npm run`) que apontam para o nada. Também lista opções dos exemplos que o programa não aceita e opções do programa que nenhuma página explica. Links da internet não são abertos.
+
+## Salvar o relatório
+
+```powershell
+python -m devpro C:\path\to\project --out relatorio.txt
+```
+
+Grava o relatório em um arquivo novo. Arquivo que já existe nunca é sobrescrito.
