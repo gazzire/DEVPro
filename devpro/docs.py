@@ -119,6 +119,17 @@ def name_rules(root, page, text, known):
 
 
 TOOLS = {"pip", "pytest", "pipx", "build", "twine", "black", "ruff", "mypy", "coverage", "streamlit", "flask", "uvicorn", "django"}
+# modules installed under another name
+PACKAGES = {"bs4": "beautifulsoup4", "cv2": "opencv", "dateutil": "python-dateutil", "docx": "python-docx",
+            "dotenv": "python-dotenv", "fitz": "pymupdf", "PIL": "pillow", "pptx": "python-pptx",
+            "serial": "pyserial", "sklearn": "scikit-learn", "yaml": "pyyaml"}
+
+
+def declared_library(top, needed):
+    names = {top, top.replace("_", "-"), PACKAGES.get(top, top)}
+    return any(name.lower() in needed for name in names)
+
+
 PYTHON = re.compile(r"(?:^|[\s;&|])(?:python3?|py)\s+(?:-m\s+([A-Za-z_][\w.]*)|([\w.\\/\-]+\.py)\b)")
 NODE = re.compile(r"(?:^|[\s;&|])node\s+([\w.\\/\-]+\.[cm]?js)\b")
 NPM = re.compile(r"(?:^|[\s;&|])npm\s+run\s+([\w:.\-]+)")
@@ -178,7 +189,7 @@ def command_rules(root, page, text, known):
             if script and not exists(page, found, script):
                 missing.append(script)
             top = module.split(".")[0]
-            if module and top not in sys.stdlib_module_names and top not in TOOLS and top.lower() not in needed:
+            if module and top not in sys.stdlib_module_names and top not in TOOLS and not declared_library(top, needed):
                 path = module.replace(".", "/")
                 if not exists(page, found, path + ".py") and not exists(page, found, path):
                     missing.append("-m " + module)
