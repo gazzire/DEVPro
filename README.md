@@ -110,6 +110,14 @@ python -m devpro C:\path\to\project --leftovers
 
 Pending notes (`TODO`, `FIXME`), example addresses (`example.com`), filler text and blanks never filled in. Test and example folders are not checked.
 
+## Same version everywhere
+
+```powershell
+python -m devpro C:\path\to\project --versions
+```
+
+Compares the version in the changelog, `pyproject.toml`, `package.json`, `__version__` and the version line of the README.
+
 ## Save the report
 
 ```powershell
