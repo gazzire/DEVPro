@@ -159,3 +159,11 @@ Diz risco alto, médio ou baixo e o porquê: apontamentos graves, arquivos de lo
 ## Problemas de tela
 
 Em arquivos HTML e Vue a revisão também avisa imagem sem `alt`, botão e link sem nome, página sem idioma, zoom bloqueado e `tabindex` maior que zero.
+
+## Conferir antes de cada commit
+
+```powershell
+python -m devpro C:\path\to\project --hook
+```
+
+Instala um gancho do git que para o commit com chave exposta ou outro problema grave. Um gancho que já existe nunca é trocado. `--staged` faz a mesma conferência na hora.
