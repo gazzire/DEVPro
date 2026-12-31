@@ -62,7 +62,7 @@ python -m devpro C:\path\to\project --advisories
 
 This one uses the internet: library names and versions, never your code, are sent to the public [OSV](https://osv.dev) base.
 
-Names that do not exist (a common AI invention) and versions that are not fixed:
+Names that do not exist (a common AI invention), versions that are not fixed and abandoned libraries (marked as deprecated or with no release for two years):
 
 ```powershell
 python -m devpro C:\path\to\project --exists
