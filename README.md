@@ -139,3 +139,11 @@ python -m devpro C:\path\to\project --api openapi.json
 ```
 
 Compares the addresses in the code (Flask, FastAPI, Express) with an OpenAPI description in JSON: what is missing on each side.
+
+## New libraries in a change
+
+```powershell
+python -m devpro C:\path\to\project --new-deps main
+```
+
+Lists libraries added or moved to another version since `main` (lock files and `package.json`).
