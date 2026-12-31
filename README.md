@@ -101,3 +101,5 @@ python -m devpro C:\path\to\project --out report.txt
 ```
 
 Writes the report to a new file. An existing file is never written over.
+
+`--format json` (or `sarif`) also works with `--docs`.

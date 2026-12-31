@@ -9,6 +9,8 @@ SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.pin):
+        raise ValueError("--format vale para a revisão, --agents e --docs")
     if args.github:
         return public.look(args.github)
     if args.pin:
@@ -20,7 +22,7 @@ def _report(args):
     if args.advisories:
         return advisories.check(args.target)
     if args.docs:
-        return docs.to_text(*docs.check(args.target))
+        return SHAPES.get(args.format, docs.to_text)(*docs.check(args.target))
     if args.deps:
         return deps.to_text(*deps.packages(args.target))
     return SHAPES.get(args.format, review.to_text)(*review.review(args.target, args.changes))
@@ -41,7 +43,7 @@ def main(argv=None):
                         help="audita skills, configurações MCP e scripts de um assistente")
     parser.add_argument("--pin", action="store_true",
                         help="guarda como os arquivos estão, para o --agents avisar o que mudar")
-    parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão e --agents)")
+    parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão, --agents e --docs)")
     parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
