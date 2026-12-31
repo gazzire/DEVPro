@@ -35,6 +35,15 @@ def tree(root):
     return found
 
 
+def endings(known):
+    """Every name a page may use for a file: the whole path or any of its endings."""
+    found = set()
+    for name in known:
+        parts = name.split("/")
+        found.update("/".join(parts[i:]) for i in range(len(parts)))
+    return found
+
+
 def link_rules(root, page, text, known):
     for number, line, inside in lines(text):
         if inside or "devpro: ok" in line:
@@ -50,6 +59,7 @@ def link_rules(root, page, text, known):
 
 
 def name_rules(root, page, text, known):
+    found = endings(known)
     for number, line, inside in lines(text):
         if inside or "devpro: ok" in line:
             continue
@@ -57,7 +67,7 @@ def name_rules(root, page, text, known):
             if "/" not in word or not PATH.match(word) or set(word.split("/")) & review.SKIP:
                 continue
             name = word.removeprefix("./").rstrip("/")
-            if not any(k == name or k.endswith("/" + name) for k in known) and not (page.parent / name).exists():
+            if name not in found and not (page.parent / name).exists():
                 yield number, "baixa", f"Arquivo ou pasta citado que não existe: {word}", "Atualize o nome ou tire a citação"
 
 
@@ -75,13 +85,13 @@ def commands(text):
                 yield number, part
 
 
-def exists(page, known, path):
+def exists(page, found, path):
     """A file named in a command: an absolute path belongs to the reader's computer and is not judged."""
     path = path.replace("\\", "/")
     if re.match(r"[A-Za-z]:|/|~", path):
         return True
     name = path.removeprefix("./")
-    return (page.parent / name).exists() or any(k == name or k.endswith("/" + name) for k in known)
+    return name in found or (page.parent / name).exists()
 
 
 def scripts(known, root):
@@ -105,18 +115,18 @@ def libraries(known, root):
 
 
 def command_rules(root, page, text, known):
-    npm, needed = scripts(known, root), libraries(known, root)
+    npm, needed, found = scripts(known, root), libraries(known, root), endings(known)
     for number, command in commands(text):
         missing = []
         for module, script in PYTHON.findall(command):
-            if script and not exists(page, known, script):
+            if script and not exists(page, found, script):
                 missing.append(script)
             top = module.split(".")[0]
             if module and top not in sys.stdlib_module_names and top not in TOOLS and top.lower() not in needed:
                 path = module.replace(".", "/")
-                if not exists(page, known, path + ".py") and not exists(page, known, path):
+                if not exists(page, found, path + ".py") and not exists(page, found, path):
                     missing.append("-m " + module)
-        missing += [script for script in NODE.findall(command) if not exists(page, known, script)]
+        missing += [script for script in NODE.findall(command) if not exists(page, found, script)]
         if npm is not None:
             missing += ["npm run " + name for name in NPM.findall(command) if name not in npm]
         for item in missing:
