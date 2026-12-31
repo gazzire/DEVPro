@@ -1,6 +1,6 @@
 ---
 name: devpro
-description: Revisar código de um projeto: regras fixas do DEVPro mais a leitura do que regra não vê.
+description: Revisar código de um projeto (Python, sites, PHP, PowerShell, Java e Android): regras fixas do DEVPro mais a leitura do que regra não vê.
 ---
 
 # DEVPro
