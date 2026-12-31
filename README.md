@@ -18,6 +18,7 @@ Finds keys and passwords written in the code. A line with `devpro: ok` is accept
 - `--changes` looks only at what changed since the last commit; `--changes main`, at the whole branch.
 - Web (JS, TS, HTML, Vue): XSS, SQL built from text, `eval`, disabled certificate check, `debugger`.
 - PHP and WordPress: SQL injection, unescaped output (XSS), forms saved without a nonce (CSRF), REST and AJAX without permission check, uploads without type check.
+- GitHub Actions: third party action not pinned to a commit, `write-all`, missing `permissions`, `secrets: inherit`.
 
 ## Skills and MCP
 
