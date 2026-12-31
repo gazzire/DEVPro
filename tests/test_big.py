@@ -28,6 +28,8 @@ class BigTest(unittest.TestCase):
     def test_copy_inside_one_file_and_backups_left_out(self):
         self.write("a.py", BLOCK + "def f():\n    pass_value = 1\n" + BLOCK)
         self.write("_backup/a.py", BLOCK)
+        self.write("libs/x-1.0.dist-info/METADATA", "x")
+        self.write("libs/x/y.py", BLOCK)
         findings, read, _ = big.check(self.root)
         self.assertEqual((read, len(findings)), (1, 1))
 

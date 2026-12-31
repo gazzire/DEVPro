@@ -15,6 +15,9 @@ BLOCK = 12    # repeated lines that count
 def sources(base):
     found = {}
     for folder, names, filenames in os.walk(base):
+        if any(n.endswith(".dist-info") for n in names):  # libraries of others, copied in
+            names[:] = []
+            continue
         names[:] = sorted(n for n in names if n not in review.SKIP and not COPIES.search(n))
         for filename in sorted(filenames):
             path = Path(folder) / filename
