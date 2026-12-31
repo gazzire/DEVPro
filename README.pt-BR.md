@@ -239,3 +239,11 @@ python -m devpro C:\path\to\project --score
 ## Erros de lógica em Python
 
 A revisão também aponta laço `while` que não tem como terminar e função que devolve valor num caminho e nada no outro.
+
+## Registro de um build que falhou
+
+Junta as falhas iguais e diz qual linha ler primeiro, além do que foi pulado ou repetido. Senhas ficam ocultas.
+
+```
+python -m devpro --log build.log
+```

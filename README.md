@@ -239,3 +239,11 @@ python -m devpro C:\path\to\project --score
 ## Logic slips in Python
 
 The review also points out a `while` loop that cannot end and a function that returns a value on one path and nothing on another.
+
+## Log of a failed build
+
+Puts equal failures together and says which line to read first, plus skipped and retried lines. Credentials are hidden.
+
+```
+python -m devpro --log build.log
+```
