@@ -255,3 +255,11 @@ Os cinco códigos de erro mais repetidos e a primeira linha de cada um.
 ```
 python -m devpro --jsonl app.jsonl
 ```
+
+## Escrever o texto do pedido
+
+Título e descrição a partir dos commits e arquivos do ramo, com o risco e os testes mexidos.
+
+```
+python -m devpro C:\path\to\project --pr-text main
+```
