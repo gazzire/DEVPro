@@ -195,7 +195,7 @@ Lista as bibliotecas incluídas ou com versão trocada desde `main` (arquivos de
 ## Risco de uma mudança
 
 ```powershell
-python -m devpro C:\path\to\project --risk main
+python -m devpro C:\path\to\project --risk main   # também lista função pública removida ou mudada
 ```
 
 Diz risco alto, médio ou baixo e o porquê: apontamentos graves, arquivos de login, automação, servidor ou banco, bibliotecas novas, tamanho. Não substitui ler o código.

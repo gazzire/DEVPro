@@ -1,7 +1,8 @@
 """How risky a change is to merge, with the reasons."""
 import re
+from pathlib import Path
 
-from devpro import newdeps, review
+from devpro import breaking, newdeps, review
 
 BIG = 600
 SENSITIVE = [
@@ -38,6 +39,11 @@ def assess(root, base="HEAD"):
         touched = [n for n in names if pattern.search(n)]
         if touched:
             reasons.append(f"mexe em {what}: {', '.join(touched[:3])}")
+    broken = breaking.compare(Path(root), base)
+    if broken:
+        shown = "; ".join(f"{name}: {what}" for name, what in broken[:5])
+        more = f" (e mais {len(broken) - 5})" if len(broken) > 5 else ""
+        reasons.append(f"muda o que outros usam: {shown}{more}")
     libraries = newdeps.compare(root, base)
     if libraries:
         reasons.append(f"{len(libraries)} biblioteca(s) nova(s) ou com versão trocada")
