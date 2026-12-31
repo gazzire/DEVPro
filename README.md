@@ -58,6 +58,14 @@ python -m devpro C:\path\to\project --advisories
 
 This one uses the internet: library names and versions, never your code, are sent to the public [OSV](https://osv.dev) base.
 
+Names that do not exist (a common AI invention) and versions that are not fixed:
+
+```powershell
+python -m devpro C:\path\to\project --exists
+```
+
+Reads `requirements*.txt`, `pyproject.toml` and `package.json`. Only the names are sent to PyPI and npm.
+
 ## Look at a public project
 
 ```powershell

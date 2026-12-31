@@ -58,6 +58,14 @@ python -m devpro C:\path\to\project --advisories
 
 Esta usa a internet: só nomes e versões das bibliotecas, nunca o código, vão para a base pública [OSV](https://osv.dev).
 
+Nomes que não existem (invenção comum de IA) e versões que não estão fixas:
+
+```powershell
+python -m devpro C:\path\to\project --exists
+```
+
+Lê `requirements*.txt`, `pyproject.toml` e `package.json`. Só os nomes vão para o PyPI e o npm.
+
 ## Olhar um projeto público
 
 ```powershell
