@@ -130,6 +130,14 @@ python -m devpro C:\path\to\project --big
 
 Arquivos com mais de 500 linhas e trechos de 12 linhas ou mais escritos duas vezes. Pastas de cópia e de backup ficam de fora. Nada é alterado.
 
+## Variáveis que faltam no arquivo de exemplo
+
+```powershell
+python -m devpro C:\path\to\project --env
+```
+
+Variáveis de ambiente que o código lê e o `.env.example` não declara. O `.env` de verdade nunca é aberto.
+
 ## Salvar o relatório
 
 ```powershell

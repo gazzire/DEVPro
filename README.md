@@ -130,6 +130,14 @@ python -m devpro C:\path\to\project --big
 
 Files over 500 lines and blocks of 12 lines or more written twice. Copy and backup folders are left out. Nothing is changed.
 
+## Variables missing from the example file
+
+```powershell
+python -m devpro C:\path\to\project --env
+```
+
+Environment variables the code reads that `.env.example` does not declare. The real `.env` is never opened.
+
 ## Save the report
 
 ```powershell
