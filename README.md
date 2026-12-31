@@ -17,6 +17,7 @@ Finds keys and passwords written in the code. A line with `devpro: ok` is accept
 - Python: SQL injection, `eval`, `shell=True`, disabled certificate check, `pickle`, `yaml.load`.
 - `--changes` looks only at what changed since the last commit; `--changes main`, at the whole branch.
 - Web (JS, TS, HTML, Vue): XSS, SQL built from text, `eval`, disabled certificate check, `debugger`.
+- Arduino, ESP32, C, C++ and Kotlin: keys and passwords written in the code, including the Wi-Fi one.
 - PHP and WordPress: SQL injection, unescaped output (XSS), forms saved without a nonce (CSRF), REST and AJAX without permission check, uploads without type check.
 - GitHub Actions: third party action not pinned to a commit, `write-all`, missing `permissions`, `secrets: inherit`, outside text inside a command (injection), `pull_request_target` running the sender's code, download piped to a shell, self-hosted runner on pull requests, job without time limit, retired commands.
 - PowerShell: text run as code, download and run, folders deleted from an empty variable, endless loops, a script reopening itself, disabled certificate check, syntax errors (PowerShell only reads the file).
