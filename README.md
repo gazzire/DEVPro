@@ -263,3 +263,11 @@ Title and description from the commits and files of the branch, with the risk an
 ```
 python -m devpro C:\path\to\project --pr-text main
 ```
+
+## Addresses and unexplained functions
+
+Lists every Flask, FastAPI and Express address, says which ones show no sign of login, and lists public functions without a docstring.
+
+```
+python -m devpro C:\path\to\project --routes
+```
