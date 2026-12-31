@@ -86,3 +86,7 @@ python -m devpro C:\path\to\project --json
 ```
 
 The review (or `--docs`) as JSON: severity, file, line, problem and fix of each finding.
+
+## Login
+
+In Python (Flask and FastAPI), warns about addresses that save or delete with no sign of checking who is logged in. It is a suspicion: confirm in the code.
