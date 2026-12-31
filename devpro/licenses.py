@@ -15,7 +15,7 @@ UNKNOWN = "não identificada: confira"
 FAMILIES = (
     (STRONG, r"(?<!L)(?<!Lesser )\bA?GPL|affero|(?<!Lesser )general public license|\bSSPL"),
     (WEAK, r"\bLGPL|lesser general public|\bMPL|mozilla|\bEPL|eclipse|\bCDDL"),
-    (FREE, r"\bMIT\b|\bBSD|apache|\bISC\b|zlib|unlicense|\b0BSD\b|\bCC0|python software foundation|\bPSF|boost|\bBSL-1"),
+    (FREE, r"\bMIT\b|\bBSD|apache|\bISC\b|zlib|unlicense|\b0BSD\b|\bCC0|python software foundation|\bPSF|boost|\bBSL-1|BlueOak"),
 )
 ORDER = (STRONG, WEAK, UNKNOWN, FREE)
 
