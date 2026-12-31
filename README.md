@@ -19,6 +19,25 @@ Finds keys and passwords written in the code. A line with `devpro: ok` is accept
 - Web (JS, TS, HTML, Vue): XSS, SQL built from text, `eval`, disabled certificate check, `debugger`.
 - PHP and WordPress: SQL injection, unescaped output (XSS), forms saved without a nonce (CSRF), REST and AJAX without permission check, uploads without type check.
 
+## Skills and MCP
+
+```powershell
+python -m devpro C:\path\to\skill --agents
+```
+
+Audits what an assistant obeys or runs. It flags:
+
+- invisible characters that hide an instruction.
+- orders to drop the rules or to act without telling the user, also inside hidden comments.
+- commands that download and run, hidden commands, mass deletion, reading of stored keys and addresses used to take data out.
+- risky MCP settings: started through a shell, package with no fixed version, plain http, tools that run without asking.
+
+A tool can change after you trusted it. Remember it as it is now, and `--agents` lists what changed:
+
+```powershell
+python -m devpro C:\path\to\skill --pin
+```
+
 ## Libraries
 
 ```powershell

@@ -2,17 +2,21 @@
 import argparse
 import sys
 
-from . import __version__, advisories, deps, docs, draft, public, review
+from . import __version__, advisories, agents, deps, docs, draft, pins, public, review
 
 
 def _report(args):
     if args.json:
-        if args.github or args.draft or args.advisories or args.deps:
+        if args.github or args.draft or args.advisories or args.deps or args.agents or args.pin:
             raise ValueError("--json vale para a revisão e para --docs")
         result = docs.check(args.target) if args.docs else review.review(args.target, args.changes)
         return review.to_json(*result)
     if args.github:
         return public.look(args.github)
+    if args.pin:
+        return pins.pin(args.target)
+    if args.agents:
+        return agents.report(args.target)
     if args.draft:
         return draft.draft(args.target, args.draft)
     if args.advisories:
@@ -35,6 +39,10 @@ def main(argv=None):
     parser.add_argument("--draft", metavar="ARQUIVO:LINHA", help="rascunho de denúncia particular de um apontamento")
     parser.add_argument("--github", metavar="DONO/NOME", help="baixa uma cópia de um projeto público e revisa")
     parser.add_argument("--docs", action="store_true", help="confere os arquivos .md contra o projeto")
+    parser.add_argument("--agents", action="store_true",
+                        help="audita skills, configurações MCP e scripts de um assistente")
+    parser.add_argument("--pin", action="store_true",
+                        help="guarda como os arquivos estão, para o --agents avisar o que mudar")
     parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
     parser.add_argument("--json", action="store_true", help="relatório em JSON (revisão e --docs)")
     parser.add_argument("--version", action="version", version=__version__)
