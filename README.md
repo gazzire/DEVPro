@@ -235,3 +235,7 @@ A grade from 0 to 100 and the five problems that take most points. It only count
 ```
 python -m devpro C:\path\to\project --score
 ```
+
+## Logic slips in Python
+
+The review also points out a `while` loop that cannot end and a function that returns a value on one path and nothing on another.

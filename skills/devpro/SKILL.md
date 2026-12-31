@@ -26,3 +26,7 @@ description: Revisar código de um projeto (Python, sites, PHP, PowerShell, Java
 ## Nota
 
 `python -m devpro <pasta> --score`: nota de 0 a 100. Diga que 100 não quer dizer sem erro.
+
+## Lógica em Python
+
+A revisão aponta laço sem fim e retorno faltando. Leia o código antes de afirmar que é erro.
