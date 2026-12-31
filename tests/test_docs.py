@@ -51,6 +51,11 @@ class Files(unittest.TestCase):
         self.assertEqual(problems({"README.md": page, "package.json": "{", "web/package.json": good}), [])
         self.assertEqual(problems({"README.md": page, "web/package.json": "{"}), [])
 
+    def test_blocks_inside_blocks(self):
+        page = ("````md\n```\n[a](in-block.md)\n```\n````\n~~~\n```\n[b](in-block.md)\n~~~\n"
+                "```one line``` of text\n[c](gone.md)\n")
+        self.assertEqual(problems({"README.md": page}), ["Link quebrado: gone.md"])
+
     def test_options(self):
         code = 'p.add_argument("--fast")\np.add_argument("--quiet")\np.add_argument("--x", help=argparse.SUPPRESS)\n'
         found = problems({"README.md": "`python run.py --fast --slow`\n```\npython run.py && git log --oneline\npython -m pip install --upgrade x\n```\n",

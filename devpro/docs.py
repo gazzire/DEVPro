@@ -11,20 +11,25 @@ from urllib.parse import unquote
 
 from devpro import review
 
-FENCE = re.compile(r"^\s*(```|~~~)")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 INLINE = re.compile(r"`([^`\n]+)`")
 LINK = re.compile(r"""\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)""")
 PATH = re.compile(r"^(?:\./)?[\w.\-]+(?:/[\w.\-]+)*(?:/|\.(?:py|js|mjs|cjs|ts|json|md|toml|yml|yaml|html|css|php|ps1|bat|sh|java|txt))$")
 
 
 def lines(text):
-    """(number, line, inside a code block)."""
-    inside = False
+    """(number, line, inside a code block). A block ends only at a fence like the one that opened it."""
+    opened = ""
     for number, line in enumerate(text.splitlines(), 1):
-        if FENCE.match(line):
-            inside = not inside
-            continue
-        yield number, line, inside
+        if fence := FENCE.match(line):
+            mark, rest = fence.groups()
+            if not opened and not (mark[0] == "`" and "`" in rest):
+                opened = mark
+                continue
+            if opened and mark.startswith(opened) and not rest.strip():
+                opened = ""
+                continue
+        yield number, line, bool(opened)
 
 
 def tree(root):
