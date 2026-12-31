@@ -32,3 +32,9 @@ class Files(unittest.TestCase):
                                        "node tool.mjs\nnode gone.mjs\nnpm run test\nnpm run deploy\npython C:\\\\x\\\\y.py\n```\n",
                           "app/__main__.py": "", "run.py": "", "tool.mjs": "", "package.json": '{"scripts": {"test": "x"}}'})
         self.assertEqual([f.split(": ", 1)[1] for f in found], ["-m old", "gone.py", "gone.mjs", "npm run deploy"])
+
+    def test_options(self):
+        code = 'p.add_argument("--fast")\np.add_argument("--quiet")\np.add_argument("--x", help=argparse.SUPPRESS)\n'
+        found = problems({"README.md": "`python run.py --fast --slow`\n```\npython run.py && git log --oneline\npython -m pip install --upgrade x\n```\n",
+                          "run.py": code})
+        self.assertEqual([f.split(": ", 1)[1] for f in found], ["--slow", "--quiet"])

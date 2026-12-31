@@ -1,4 +1,5 @@
 """Compare the documentation (.md) with the files of the project. Nothing is run and nothing is downloaded."""
+import ast
 import json
 import os
 import re
@@ -122,7 +123,62 @@ def command_rules(root, page, text, known):
             yield number, "média", f"Comando citado que não existe no projeto: {item}", "Atualize o comando"
 
 
-RULES = [link_rules, name_rules, command_rules]
+OPTION = re.compile(r"(?<![\w-])--[A-Za-z][\w-]*")
+QUOTED = re.compile(r"""["'`](--[A-Za-z][\w-]*)""")
+
+
+def programs(known, root):
+    """({option written in the code}, {option declared with argparse: (file, line)})."""
+    written, declared = {"--help", "--version"}, {}
+    for name in sorted(known):
+        suffix = Path(name).suffix
+        if suffix not in (".py", ".js", ".mjs", ".cjs", ".ts") or re.search(r"(^|/)tests?(/|_)|\.test\.", name):
+            continue
+        try:
+            text = (root / name).read_text(encoding="utf-8-sig")
+            written.update(QUOTED.findall(text))
+            nodes = ast.walk(ast.parse(text)) if suffix == ".py" else []
+            for node in nodes:
+                if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "add_argument"):
+                    continue
+                hidden = any(k.arg == "help" and isinstance(k.value, ast.Attribute) and k.value.attr == "SUPPRESS" for k in node.keywords)
+                for arg in node.args:
+                    if not hidden and isinstance(arg, ast.Constant) and str(arg.value).startswith("--") and arg.value != "--version":
+                        declared.setdefault(arg.value, (name, node.lineno))
+        except (OSError, ValueError, SyntaxError, RecursionError):
+            continue
+    return written, declared
+
+
+def local(page, known, part):
+    """True when this piece of a command runs a program of the project."""
+    for module, script in PYTHON.findall(part):
+        path = script or module.replace(".", "/")
+        if exists(page, known, path) if script else exists(page, known, path + ".py") or exists(page, known, path):
+            return True
+    return any(exists(page, known, script) for script in NODE.findall(part))
+
+
+def option_rules(root, page, text, known):
+    written, _ = programs(known, root)
+    for number, command in commands(text):
+        for part in re.split(r"&&|\|\||[;|]", command):
+            start = PYTHON.search(part) or NODE.search(part)
+            if start and local(page, known, part):
+                for option in OPTION.findall(part[start.end():]):
+                    if option not in written:
+                        yield number, "média", f"Opção citada que o programa não aceita: {option}", "Corrija o exemplo"
+
+
+def silent(root, known, texts):
+    """Options of the program that no page explains."""
+    cited = set(OPTION.findall(texts))
+    for option, (name, line) in programs(known, root)[1].items():
+        if option not in cited:
+            yield "baixa", name, line, f"Opção do programa sem explicação na documentação: {option}", "Explique a opção no LEIA-ME"
+
+
+RULES = [link_rules, name_rules, command_rules, option_rules]
 
 
 def pages(root):
@@ -144,7 +200,7 @@ def check(target):
         raise ValueError(f"not found: {target}")
     base = root.parent if root.is_file() else root
     known = tree(base)
-    findings, read, left = [], 0, []
+    findings, read, left, texts = [], 0, [], []
     for page in pages(root):
         name = page.relative_to(base).as_posix()
         try:
@@ -156,8 +212,11 @@ def check(target):
             left.append(f"{name} (não deu para ler)")
             continue
         read += 1
+        texts.append(text)
         for rule in RULES:
             findings += [(severity, name, line, problem, fix) for line, severity, problem, fix in rule(base, page, text, known)]
+    if texts and root.is_dir():
+        findings += silent(base, known, "\n".join(texts))
     findings.sort(key=lambda f: (review.ORDER.index(f[0]), f[1], f[2]))
     return findings, read, left
 
