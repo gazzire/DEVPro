@@ -113,3 +113,5 @@ A mesma conferência vale para Node com Express (`app.post`, `router.delete`...)
 ## Programas que usam IA
 
 - Texto do usuário misturado nas instruções do modelo (injeção de comando na IA), em Python e JavaScript.
+
+- Resposta do modelo rodada como código ou comando, usada em consulta ao banco ou mostrada como HTML.

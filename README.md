@@ -113,3 +113,5 @@ The same check works in Node with Express (`app.post`, `router.delete`...).
 ## Programs that use AI
 
 - User text mixed into the model instructions (prompt injection), in Python and JavaScript.
+
+- Model answer run as code or command, used in a database query or shown as HTML.

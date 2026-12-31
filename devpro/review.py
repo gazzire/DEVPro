@@ -124,12 +124,14 @@ def check(text, suffix):
         found += python_rules(text)
         found += auth.python_rules(text)
         found += ai.prompt_python(text)
+        found += ai.output_python(text)
     elif suffix == ".php":
         found += php.rules(text)
     elif suffix in WEB:
         found += web_rules(text)
         found += auth.node_rules(text)
         found += ai.prompt_js(text)
+        found += ai.output_js(text)
     lines = text.splitlines()
     return [f for f in found if "devpro: ok" not in "".join(lines[f[0] - 1:f[0]])]
 

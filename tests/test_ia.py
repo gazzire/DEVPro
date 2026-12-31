@@ -16,3 +16,15 @@ class Prompt(unittest.TestCase):
     def test_user_text_in_its_own_message(self):
         self.assertFalse(lines('m = [{"role": "system", "content": "Fixed"}, {"role": "user", "content": question}]', "instruções"))
         self.assertFalse(lines('system = f"Today is {date}"\nf(system=system)', "instruções"))
+
+
+class Output(unittest.TestCase):
+    def test_answer_reaches_a_dangerous_place(self):
+        code = "def f():\n    r = client.messages.create(x=1)\n    t = r.content[0].text\n    eval(t)\n    db.execute(t)\n"
+        self.assertEqual(sorted(lines(code, "Resposta da IA")), [4, 5])
+        code = "const r = await openai.chat.completions.create(o)\nconst t = r.choices[0]\nel.innerHTML = t.text\n"
+        self.assertEqual(lines(code, "Resposta da IA", ".js"), [3])
+
+    def test_answer_only_shown_as_text(self):
+        self.assertFalse(lines("r = llm.invoke(q)\nprint(r)\n", "Resposta da IA"))
+        self.assertFalse(lines("r = sum(a)\neval(r)\n", "Resposta da IA"))
