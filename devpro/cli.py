@@ -9,10 +9,12 @@ SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.pin):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin):
         raise ValueError("--format vale para a revisão, --agents e --docs")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
+    if args.api:
+        return api.compare(args.target, args.api)
     if args.github:
         return public.look(args.github)
     if args.pin:
@@ -48,6 +50,7 @@ def main(argv=None):
     parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão, --agents e --docs)")
     parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
     parser.add_argument("--compare-tests", nargs=2, metavar=("ANTES", "AGORA"), help="compara dois relatórios de teste (JUnit XML)")
+    parser.add_argument("--api", metavar="OPENAPI.json", help="compara os endereços do código com a descrição da API")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):

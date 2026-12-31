@@ -131,3 +131,11 @@ python -m devpro --compare-tests before.xml after.xml
 Reads two JUnit XML reports (`pytest --junitxml=after.xml`) and lists new failures, newly skipped, missing and fixed cases. No test is run.
 
 `--docs` also warns about links to a section (`page.md#title`) that does not exist.
+
+## API description
+
+```powershell
+python -m devpro C:\path\to\project --api openapi.json
+```
+
+Compares the addresses in the code (Flask, FastAPI, Express) with an OpenAPI description in JSON: what is missing on each side.
