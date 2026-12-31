@@ -247,3 +247,11 @@ Puts equal failures together and says which line to read first, plus skipped and
 ```
 python -m devpro --log build.log
 ```
+
+## Errors of a JSONL log
+
+The five most frequent error codes and the first line of each one.
+
+```
+python -m devpro --jsonl app.jsonl
+```

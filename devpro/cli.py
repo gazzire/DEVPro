@@ -2,14 +2,14 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, env, exists, export, hook, leftovers, newdeps, pins, pr, public, review, risk, score, testruns, versions
+from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, env, exists, export, hook, jsonl, leftovers, newdeps, pins, pr, public, review, risk, score, testruns, versions
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.exists or args.versions or args.env or args.log or args.score):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.exists or args.versions or args.env or args.jsonl or args.log or args.score):
         raise ValueError("--format vale para a revisão, --agents, --docs, --leftovers e --big")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
@@ -49,6 +49,8 @@ def _report(args):
         return score.check(args.target)
     if args.log:
         return buildlog.check(args.log)
+    if args.jsonl:
+        return jsonl.check(args.jsonl)
     if args.deps:
         return deps.to_text(*deps.packages(args.target))
     return SHAPES.get(args.format, review.to_text)(*review.review(args.target, args.changes))
@@ -91,6 +93,7 @@ def main(argv=None):
     parser.add_argument("--api", metavar="OPENAPI.json", help="compara os endereços do código com a descrição da API")
     parser.add_argument("--score", action="store_true", help="nota de 0 a 100 e o que mais tira ponto")
     parser.add_argument("--log", metavar="ARQUIVO", help="registro de um build que falhou: falhas iguais juntas e a linha a ler")
+    parser.add_argument("--jsonl", metavar="ARQUIVO", help="os cinco erros mais repetidos de um registro JSONL, com a primeira linha")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):

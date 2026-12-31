@@ -247,3 +247,11 @@ Junta as falhas iguais e diz qual linha ler primeiro, além do que foi pulado ou
 ```
 python -m devpro --log build.log
 ```
+
+## Erros de um registro JSONL
+
+Os cinco códigos de erro mais repetidos e a primeira linha de cada um.
+
+```
+python -m devpro --jsonl app.jsonl
+```
