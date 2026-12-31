@@ -1,4 +1,5 @@
 """Audit of what an assistant obeys or runs: skills, MCP settings and tool scripts. Nothing is run."""
+import json
 import os
 import re
 from pathlib import Path
@@ -68,7 +69,52 @@ def command_rules(text, path):
             if pattern.search(line) and not (problem.startswith("Envia um arquivo") and LOCAL.search(line)):
                 yield number, severity, problem, fix
 
-RULES = [invisible_rules, order_rules, command_rules]
+def _servers(data):
+    """Every MCP server of a settings file, at any depth (per project settings nest them)."""
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if key in ("mcpServers", "mcp_servers") and isinstance(value, dict):
+                yield from ((n, s) for n, s in value.items() if isinstance(s, dict))
+            else:
+                yield from _servers(value)
+    elif isinstance(data, list):
+        for item in data:
+            yield from _servers(item)
+
+
+def _server_problems(server):
+    command = Path(str(server.get("command", ""))).stem.lower()
+    args = [str(a) for a in server.get("args") or []]
+    if command in ("cmd", "sh", "bash", "powershell", "pwsh") and any(a.lower() in ("/c", "-c", "-command") for a in args):
+        yield "média", "abre pelo terminal, que roda qualquer comando", "Chame o programa direto, sem cmd /c ou bash -c"
+    if command in ("npx", "uvx"):
+        package = next((a for a in args if not a.startswith("-")), "")
+        if package and not re.search(r"(@|==)\d", package):
+            yield "média", "baixa a versão mais nova toda vez: pode mudar sem você saber", "Fixe a versão: pacote@1.2.3"
+    if re.match(r"(?i)http://(?!localhost\b|127\.0\.0\.1\b|\[::1\])", str(server.get("url", ""))):
+        yield "alta", "fala com a internet sem proteção (http)", "Use https"
+    if server.get("autoApprove") or server.get("alwaysAllow"):
+        yield "média", "tem ferramentas que rodam sem pedir licença", "Deixe na lista só o que só lê"
+
+
+def mcp_rules(text, path):
+    if path.suffix.lower() != ".json":
+        return
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return
+    lines = text.split("\n")
+    for name, server in _servers(data):
+        number = next((n for n, line in enumerate(lines, 1) if json.dumps(name, ensure_ascii=False) in line), 1)
+        for severity, problem, fix in _server_problems(server):
+            yield number, severity, f"Servidor MCP {name}: {problem}", fix
+    if isinstance(data, dict) and isinstance(data.get("permissions"), dict):
+        rights = data["permissions"]
+        if "Bash" in (rights.get("allow") or []) or "Bash(*)" in (rights.get("allow") or []) or rights.get("defaultMode") == "bypassPermissions":
+            yield 1, "alta", "Qualquer comando roda sem pedir licença", "Libere comandos um a um"
+
+RULES = [invisible_rules, order_rules, command_rules, mcp_rules]
 
 
 def check(text, path):

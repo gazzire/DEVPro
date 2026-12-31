@@ -51,5 +51,23 @@ class Commands(unittest.TestCase):
                      "curl -d name=ana https://x.test", "git push", "curl http://127.0.0.1:8000/x -d @a.json"):
             self.assertFalse(problems(text, "run.sh"), text)
 
+class Settings(unittest.TestCase):
+    def found(self, text):
+        return problems(text, "settings.json")
+
+    def test_risky_settings(self):
+        for text in ('{"mcpServers": {"a": {"command": "cmd", "args": ["/c", "x"]}}}',
+                     '{"mcpServers": {"a": {"command": "npx", "args": ["-y", "@x/server"]}}}',
+                     '{"projects": {"p": {"mcpServers": {"a": {"url": "http://example.com/mcp"}}}}}',
+                     '{"mcpServers": {"a": {"command": "python", "alwaysAllow": ["*"]}}}',
+                     '{"permissions": {"allow": ["Bash(*)"]}}'):
+            self.assertTrue(self.found(text), text)
+
+    def test_safe_settings(self):
+        for text in ('{"mcpServers": {"a": {"command": "npx", "args": ["-y", "@x/server@1.2.3"]}}}',
+                     '{"mcpServers": {"a": {"url": "http://127.0.0.1:8000"}}}', '{"permissions": {"allow": ["Bash(git status)"]}}',
+                     '[1, 2]', 'not json'):
+            self.assertFalse(self.found(text), text)
+
 if __name__ == "__main__":
     unittest.main()
