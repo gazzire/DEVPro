@@ -60,3 +60,61 @@ def secrets(lines):
     for number, _, content in lines:
         if re.match(r"secrets\s*:\s*inherit\b", content):
             yield number, "média", "Todas as senhas do repositório vão para outra automação", "Passe só as que ela usa"
+
+
+def _scripts(lines):
+    """(line, text) of every line that runs as a script: run: and the github-script script:."""
+    block = None
+    for number, indent, content in lines:
+        if block is not None and indent > block:
+            yield number, content
+            continue
+        block = None
+        found = re.match(r"(-\s*)?(?:run|script)\s*:\s*(.*)", content)
+        if found:
+            value = found.group(2)
+            if re.fullmatch(r"[|>][+-]?\d*", value):
+                block = indent + len(found.group(1) or "")
+            elif value:
+                yield number, value
+
+
+# text that anyone opening an issue or pull request can choose
+OUTSIDE = re.compile(r"\$\{\{[^}]*(?:github\.head_ref|github\.event\.[\w.*\[\]]*"
+                     r"(?:title|body|head\.ref|head\.label|message|email|author\.name|page_name))\b")
+
+
+@rule
+def injection(lines):
+    for number, text in _scripts(lines):
+        if OUTSIDE.search(text):
+            yield (number, "alta", "Texto escrito por qualquer pessoa entra no comando (injeção)",
+                   "Passe por env: e use a variável entre aspas no comando")
+
+
+@rule
+def privileged_checkout(lines):
+    if not any(re.search(r"\bpull_request_target\b", content) for _, _, content in lines):
+        return
+    for number, _, content in lines:
+        if re.match(r"(?:ref|repository)\s*:.*(?:pull_request\.head\.|github\.head_ref|refs/pull/)", content):
+            yield (number, "alta", "pull_request_target baixa o código de quem mandou o pedido, com as senhas à mão",
+                   "Use pull_request, ou não baixe o código de fora nesta automação")
+
+
+@rule
+def download_and_run(lines):
+    for number, text in _scripts(lines):
+        if re.search(r"(?:curl|wget)\b[^|]*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b|\b(?:iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|]*\|\s*(?:iex|Invoke-Expression)\b", text, re.I):
+            yield (number, "média", "Baixa da internet e roda sem conferir",
+                   "Baixe uma versão fixa, confira o hash e só depois rode")
+
+
+@rule
+def own_machine(lines):
+    if not any(re.search(r"\bpull_request(?:_target)?\b", content) for _, _, content in lines):
+        return
+    for number, _, content in lines:
+        if re.match(r"runs-on\s*:.*\bself-hosted\b", content):
+            yield (number, "média", "Pedido de fora pode rodar código na sua própria máquina (self-hosted)",
+                   "Use máquina do GitHub para pedidos, ou exija aprovação antes")
