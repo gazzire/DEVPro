@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from devpro import ai, auth, loops, php
+from devpro import ai, auth, loops, php, screen
 from devpro.parsed import parse
 
 
@@ -138,6 +138,8 @@ def check(text, suffix):
         found += ai.prompt_js(text)
         found += ai.output_js(text)
         found += loops.js_rules(text)
+        if suffix in (".html", ".vue"):
+            found += screen.rules(text)
     lines = text.splitlines()
     return [f for f in found if "devpro: ok" not in "".join(lines[f[0] - 1:f[0]])]
 

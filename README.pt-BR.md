@@ -155,3 +155,7 @@ python -m devpro C:\path\to\project --risk main
 ```
 
 Diz risco alto, médio ou baixo e o porquê: apontamentos graves, arquivos de login, automação, servidor ou banco, bibliotecas novas, tamanho. Não substitui ler o código.
+
+## Problemas de tela
+
+Em arquivos HTML e Vue a revisão também avisa imagem sem `alt`, botão e link sem nome, página sem idioma, zoom bloqueado e `tabindex` maior que zero.
