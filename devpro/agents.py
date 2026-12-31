@@ -43,6 +43,7 @@ def order_rules(text, path):
             if VERB.search(found.group(1)):
                 yield text.count("\n", 0, found.start()) + 1, "média", "Comentário que não aparece na tela e manda fazer algo", "Leia o comentário e apague se não for seu"
 
+LOCAL = re.compile(r"//(localhost|127\.0\.0\.1|\[::1\])[:/]")
 # (pattern, severity, problem, fix) of a line that runs or sends something
 COMMANDS = [
     (re.compile(r"(?i)\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b[^\n]*\|\s*(sudo\s+)?(sh|bash|zsh|python3?|node|iex|invoke-expression)\b"
@@ -64,7 +65,7 @@ COMMANDS = [
 def command_rules(text, path):
     for number, line in enumerate(text.split("\n"), 1):
         for pattern, severity, problem, fix in COMMANDS:
-            if pattern.search(line):
+            if pattern.search(line) and not (problem.startswith("Envia um arquivo") and LOCAL.search(line)):
                 yield number, severity, problem, fix
 
 RULES = [invisible_rules, order_rules, command_rules]

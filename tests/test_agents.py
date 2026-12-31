@@ -48,7 +48,7 @@ class Commands(unittest.TestCase):
 
     def test_common_commands(self):
         for text in ("curl https://x.test/a.json -o a.json", "rm -rf ./build", "rm -rf /tmp/work",
-                     "curl -d name=ana https://x.test", "git push"):
+                     "curl -d name=ana https://x.test", "git push", "curl http://127.0.0.1:8000/x -d @a.json"):
             self.assertFalse(problems(text, "run.sh"), text)
 
 if __name__ == "__main__":
