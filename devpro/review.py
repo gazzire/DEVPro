@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from devpro import ai, auth, loops, php
+from devpro.parsed import parse
 
 
 SKIP = {".git", "node_modules", "dist", "build", "venv", ".venv", "vendor", "__pycache__", "target", "bin", "obj"}
@@ -91,12 +92,14 @@ def _call(node):
 
 def python_rules(text):
     """(line, severity, problem, fix) of a Python file."""
-    try:
-        tree = ast.parse(text)
-    except SyntaxError as error:
-        yield error.lineno or 1, "média", "O Python não conseguiu ler o arquivo (erro de escrita ou versão mais nova)", "Rode o arquivo e corrija a linha"
+    tree, every = parse(text)
+    if not tree:
+        try:
+            ast.parse(text)
+        except SyntaxError as error:
+            yield error.lineno or 1, "média", "O Python não conseguiu ler o arquivo (erro de escrita ou versão mais nova)", "Rode o arquivo e corrija a linha"
         return
-    for node in ast.walk(tree):
+    for node in every:
         if isinstance(node, ast.Call):
             for found in _call(node):
                 yield (node.lineno, *found)

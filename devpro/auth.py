@@ -1,18 +1,18 @@
 """Addresses that change data and show no sign of checking who is asking."""
-import ast
+import re
 
 from devpro import routes
+from devpro.parsed import parse
 
 PROBLEM = "Endereço que grava ou apaga sem sinal de conferir login"
 FIX = "Confira quem está logado antes de gravar (ou marque a linha com devpro: ok se for aberto de propósito)"
 
 
 def python_rules(text):
-    if routes.GUARD.search(text):
-        return  # one check for the whole file
-    try:
-        tree = ast.parse(text)
-    except SyntaxError:
+    if not re.search(r"\.(route|post|put|patch|delete)\(", text) or routes.GUARD.search(text):
+        return  # no address that writes, or one check for the whole file
+    tree = parse(text)[0]
+    if not tree:
         return
     for line, methods, path, body in routes.python_routes(tree, text):
         # the address itself must not count as a sign of login ("/tokens")

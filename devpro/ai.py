@@ -2,14 +2,9 @@
 import ast
 import re
 
+from devpro.parsed import parse
+
 OUTSIDE = re.compile(r"(?i)^(request|req|user\w*|input\w*|query\w*|question\w*|body|form|params|comment\w*)$")
-
-
-def _tree(text):
-    try:
-        return ast.parse(text)
-    except SyntaxError:
-        return None
 
 
 def _name(node):
@@ -33,8 +28,9 @@ JS_PROMPT = re.compile(r"""(?:\bsystem(?:Prompt|Instruction)?\s*[:=]|role\s*:\s*
 
 
 def prompt_python(text):
-    tree = _tree(text)
-    for node in ast.walk(tree) if tree else ():
+    if not re.search(r"(?i)system|instructions", text):
+        return
+    for node in parse(text)[1]:
         values = []
         if isinstance(node, ast.keyword) and node.arg in ("system", "system_instruction", "system_prompt", "instructions"):
             values = [node.value]
@@ -84,10 +80,12 @@ def _walk_own(function):
 
 
 def output_python(text):
-    tree = _tree(text)
+    if not re.search(r"(?i)messages|completions|responses|generate_content|llm|model|chain", text):
+        return
+    tree, every = parse(text)
     if not tree:
         return
-    scopes = [tree] + [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    scopes = [tree] + [n for n in every if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
     for scope in scopes:
         nodes = sorted((n for n in _walk_own(scope) if isinstance(n, (ast.Assign, ast.Call))),
                        key=lambda n: (n.lineno, n.col_offset))
@@ -124,8 +122,9 @@ def output_js(text):
 
 
 def load_python(text):
-    tree = _tree(text)
-    for node in ast.walk(tree) if tree else ():
+    if "load" not in text and "trust_remote_code" not in text:
+        return
+    for node in parse(text)[1]:
         if not isinstance(node, ast.Call):
             continue
         name = _name(node.func)
