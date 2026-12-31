@@ -4,7 +4,7 @@ import os
 import re
 from pathlib import Path
 
-from devpro import review
+from devpro import mcpcode, review
 
 FILES = {".md", ".mdc", ".txt", ".json", ".py", ".js", ".mjs", ".cjs", ".ts", ".sh", ".ps1", ".bat", ".cmd", ".yml", ".yaml", ".toml"}
 
@@ -114,7 +114,7 @@ def mcp_rules(text, path):
         if "Bash" in (rights.get("allow") or []) or "Bash(*)" in (rights.get("allow") or []) or rights.get("defaultMode") == "bypassPermissions":
             yield 1, "alta", "Qualquer comando roda sem pedir licença", "Libere comandos um a um"
 
-RULES = [invisible_rules, order_rules, command_rules, mcp_rules]
+RULES = [invisible_rules, order_rules, command_rules, mcp_rules, mcpcode.rules]
 
 
 def check(text, path):

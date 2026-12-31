@@ -276,3 +276,7 @@ Lista cada endereço Flask, FastAPI e Express, diz quais não mostram sinal de l
 ```
 python -m devpro C:\path\to\project --routes
 ```
+
+## Código de servidores MCP
+
+O `--agents` também lê o código de servidores MCP (Python, JavaScript, TypeScript) e avisa quando o que o assistente manda vai direto para um arquivo, um endereço ou um comando, ou quando o servidor escuta em `0.0.0.0`.

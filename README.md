@@ -276,3 +276,7 @@ Lists every Flask, FastAPI and Express address, says which ones show no sign of 
 ```
 python -m devpro C:\path\to\project --routes
 ```
+
+## Code of MCP servers
+
+`--agents` also reads the code of MCP servers (Python, JavaScript, TypeScript) and warns when a tool argument goes straight to a file, an address or a command, or the server listens on `0.0.0.0`.
