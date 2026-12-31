@@ -4,6 +4,7 @@
 """
 import os
 import shutil
+import sys
 from pathlib import Path
 
 
@@ -21,7 +22,13 @@ def copy(target=None):
     return target
 
 
+def command(where):
+    # -P (Python 3.11+) keeps a "devpro" folder of the current project from taking the place of the copy
+    safe = "-P " if sys.version_info >= (3, 11) else ""
+    return f"claude mcp add devpro -s user -e 'PYTHONPATH={where}' -- python {safe}-m devpro.mcp"
+
+
 if __name__ == "__main__":
     where = copy()
     print(f"Cópia pronta em {where}\nRode de novo depois de atualizar o DEVPro.\nPara ligar ao Claude Code:")
-    print(f"claude mcp add devpro -s user -e 'PYTHONPATH={where}' -- python -P -m devpro.mcp")
+    print(command(where))
