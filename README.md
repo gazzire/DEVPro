@@ -96,6 +96,12 @@ pip install .
 claude mcp add devpro -- devpro-mcp
 ```
 
+To keep the server on a fixed copy, so changing the branch does not change the tool (run again after updating; it prints the command to connect):
+
+```powershell
+python -m devpro.install
+```
+
 Rules do not find logic mistakes: the [skill](skills/devpro/SKILL.md) has the assistant read the code too.
 
 ## Check the documentation
