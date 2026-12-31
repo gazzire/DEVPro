@@ -291,11 +291,11 @@ def section_rules(root, page, text, known):
 RULES = [link_rules, anchor_rules, name_rules, command_rules, option_rules, section_rules]
 
 
-def pages(root):
+def pages(root, failed=None):
     if root.is_file():
         yield root
         return
-    for folder, names, filenames in os.walk(root):
+    for folder, names, filenames in os.walk(root, onerror=failed):
         names[:] = sorted(n for n in names if n not in review.SKIP)
         for filename in sorted(filenames):
             path = Path(folder) / filename
@@ -326,7 +326,9 @@ def check(target):
     for cached in (endings, scripts, libraries):
         cached.cache_clear()
     findings, read, left, texts = [], 0, [], []
-    found = {page.relative_to(base).as_posix(): page for page in pages(root)}
+    closed = []
+    found = {page.relative_to(base).as_posix(): page for page in pages(root, closed.append)}
+    left += [f"{Path(os.path.relpath(error.filename, base)).as_posix()} (pasta que não abriu)" for error in closed]
     skipped = ignored(base, list(found))
     for name, page in found.items():
         if name in skipped:

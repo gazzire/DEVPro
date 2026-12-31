@@ -1,6 +1,8 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from devpro import docs
 
@@ -65,6 +67,20 @@ class Files(unittest.TestCase):
         found = problems({"README.md": "```\npython -m bs4.diagnose\npython -m PIL\npython -m pip_audit\npython -m yaml\n```\n",
                           "requirements.txt": "beautifulsoup4\nPillow\npip-audit\n"})
         self.assertEqual([f.split(": ", 1)[1] for f in found], ["-m yaml"])
+
+    def test_folder_that_does_not_open(self):
+        real = os.scandir
+
+        def locked(path):
+            if Path(path).name == "secret":
+                raise PermissionError(13, "no access", str(path))
+            return real(path)
+
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "secret").mkdir()
+            with mock.patch("os.scandir", locked):
+                left = docs.check(folder)[2]
+        self.assertEqual(left, ["secret (pasta que não abriu)"])
 
     def test_options(self):
         code = 'p.add_argument("--fast")\np.add_argument("--quiet")\np.add_argument("--x", help=argparse.SUPPRESS)\n'
