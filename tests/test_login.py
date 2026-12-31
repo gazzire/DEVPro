@@ -19,3 +19,17 @@ class Python(unittest.TestCase):
                      '@app.get("/item")\ndef show():\n    return 1\n',
                      '@app.before_request\ndef guard():\n    pass\n@app.post("/i")\ndef add():\n    save()\n'):
             self.assertEqual(lines(code), [], code)
+
+
+class Node(unittest.TestCase):
+    HEAD = "const express = require('express')\n"
+
+    def test_route_that_writes_without_login(self):
+        self.assertEqual(lines(self.HEAD + "app.post('/item', (req, res) => {\n  save(req.body)\n})\n", ".js"), [2])
+
+    def test_protected(self):
+        for code in ("router.delete('/i/:id', requireAuth, remove)\n",
+                     "app.put('/i', (req, res) => {\n  if (!req.user) return\n})\n",
+                     "app.use(authMiddleware)\napp.post('/i', add)\n",
+                     "app.post('/login', enter)\n"):
+            self.assertEqual(lines(self.HEAD + code, ".js"), [], code)

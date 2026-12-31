@@ -127,6 +127,7 @@ def check(text, suffix):
         found += php.rules(text)
     elif suffix in WEB:
         found += web_rules(text)
+        found += auth.node_rules(text)
     lines = text.splitlines()
     return [f for f in found if "devpro: ok" not in "".join(lines[f[0] - 1:f[0]])]
 
