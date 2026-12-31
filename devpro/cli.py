@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, deps, draft, export, pins, public, review
+from . import __version__, advisories, agents, deps, docs, draft, export, pins, public, review
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
@@ -18,6 +18,7 @@ def main(argv=None):
                         help="procura falhas conhecidas nas bibliotecas (envia só nomes e versões para osv.dev)")
     parser.add_argument("--draft", metavar="ARQUIVO:LINHA", help="rascunho de denúncia particular de um apontamento")
     parser.add_argument("--github", metavar="DONO/NOME", help="baixa uma cópia de um projeto público e revisa")
+    parser.add_argument("--docs", action="store_true", help="confere os arquivos .md contra o projeto")
     parser.add_argument("--agents", action="store_true",
                         help="audita skills, configurações MCP e scripts de um assistente")
     parser.add_argument("--pin", action="store_true",
@@ -38,6 +39,8 @@ def main(argv=None):
             print(draft.draft(args.target, args.draft))
         elif args.advisories:
             print(advisories.check(args.target))
+        elif args.docs:
+            print(docs.to_text(*docs.check(args.target)))
         elif args.deps:
             print(deps.to_text(*deps.packages(args.target)))
         else:

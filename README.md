@@ -85,3 +85,11 @@ claude mcp add devpro -- devpro-mcp
 ```
 
 Rules do not find logic mistakes: the [skill](skills/devpro/SKILL.md) has the assistant read the code too.
+
+## Check the documentation
+
+```powershell
+python -m devpro C:\path\to\project --docs
+```
+
+Compares the `.md` files with the project: broken links and files or folders that no longer exist. Internet links are not opened. The report is in Portuguese.
