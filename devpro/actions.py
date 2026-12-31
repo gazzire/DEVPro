@@ -118,3 +118,35 @@ def own_machine(lines):
         if re.match(r"runs-on\s*:.*\bself-hosted\b", content):
             yield (number, "média", "Pedido de fora pode rodar código na sua própria máquina (self-hosted)",
                    "Use máquina do GitHub para pedidos, ou exija aprovação antes")
+
+
+@rule
+def time_limit(lines):
+    inside, child, job = False, None, None
+    jobs = []
+    for number, indent, content in lines:
+        if indent == 0:
+            inside = re.match(r"jobs\s*:", content) is not None
+        elif inside:
+            child = child or indent
+            if indent == child:
+                job = {"line": number, "keys": set(), "indent": None}
+                jobs.append(job)
+            elif job:
+                job["indent"] = job["indent"] or indent
+                if indent == job["indent"]:
+                    job["keys"].add(content.partition(":")[0].strip())
+    for job in jobs:
+        if "runs-on" in job["keys"] and "timeout-minutes" not in job["keys"]:
+            yield (job["line"], "baixa", "Tarefa sem limite de tempo: travada, roda até 6 horas",
+                   "Acrescente timeout-minutes: 15 (ou o que ela precisa)")
+
+
+@rule
+def old_commands(lines):
+    for number, _, content in lines:
+        if re.search(r"ACTIONS_ALLOW_UNSECURE_COMMANDS\s*:\s*['\"]?true", content):
+            yield number, "média", "Comandos antigos e inseguros foram religados", "Tire a linha e use $GITHUB_ENV"
+    for number, text in _scripts(lines):
+        if re.search(r"::(?:set-output|save-state)\b", text):
+            yield number, "baixa", "Comando aposentado pelo GitHub (set-output ou save-state)", 'Use >> "$GITHUB_OUTPUT" ou "$GITHUB_STATE"'
