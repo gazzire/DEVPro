@@ -34,6 +34,15 @@ def tree(root):
     return found
 
 
+def endings(known):
+    """Every name a page may use for a file: the whole path or any of its endings."""
+    found = set()
+    for name in known:
+        parts = name.split("/")
+        found.update("/".join(parts[i:]) for i in range(len(parts)))
+    return found
+
+
 def link_rules(root, page, text, known):
     for number, line, inside in lines(text):
         if inside or "devpro: ok" in line:
@@ -49,6 +58,7 @@ def link_rules(root, page, text, known):
 
 
 def name_rules(root, page, text, known):
+    found = endings(known)
     for number, line, inside in lines(text):
         if inside or "devpro: ok" in line:
             continue
@@ -56,7 +66,7 @@ def name_rules(root, page, text, known):
             if "/" not in word or not PATH.match(word) or set(word.split("/")) & review.SKIP:
                 continue
             name = word.removeprefix("./").rstrip("/")
-            if not any(k == name or k.endswith("/" + name) for k in known) and not (page.parent / name).exists():
+            if name not in found and not (page.parent / name).exists():
                 yield number, "baixa", f"Arquivo ou pasta citado que não existe: {word}", "Atualize o nome ou tire a citação"
 
 
