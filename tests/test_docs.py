@@ -18,7 +18,7 @@ class Files(unittest.TestCase):
     def test_broken_link(self):
         found = problems({"README.md": "[a](docs/old.md) [b](docs/new.md#x) [c](https://x.dev) [d](#top)\n"
                                        "[e](../../issues)\n```\n[f](gone.md)\n```\n`[g](gone.md)`\n",
-                          "docs/new.md": "[back](../README.md) [root](/README.md)\n"})
+                          "docs/new.md": "# x\n[back](../README.md) [root](/README.md)\n"})
         self.assertEqual(found, ["Link quebrado: docs/old.md"])
 
     def test_missing_file(self):
@@ -38,3 +38,9 @@ class Files(unittest.TestCase):
         found = problems({"README.md": "`python run.py --fast --slow`\n```\npython run.py && git log --oneline\npython -m pip install --upgrade x\n```\n",
                           "run.py": code})
         self.assertEqual([f.split(": ", 1)[1] for f in found], ["--slow", "--quiet"])
+
+    def test_missing_section(self):
+        found = problems({"README.md": "# Use it\n## Use it\n[a](#use-it) [b](#use-it-1) [c](#gone) [d](b.md#configura\u00e7\u00e3o-r\u00e1pida) [e](b.md#old)\n",
+                          "b.md": "## `Configura\u00e7\u00e3o` r\u00e1pida\n"})
+        self.assertEqual(found, ["Link para se\u00e7\u00e3o que n\u00e3o existe: #gone",
+                                 "Link para se\u00e7\u00e3o que n\u00e3o existe: b.md#old"])

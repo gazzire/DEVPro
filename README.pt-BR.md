@@ -112,3 +112,5 @@ python -m devpro --compare-tests antes.xml agora.xml
 ```
 
 Lê dois relatórios JUnit XML (`pytest --junitxml=agora.xml`) e lista falhas novas, testes que passaram a ser pulados, casos que sumiram e os que voltaram a passar. Nenhum teste é rodado.
+
+O `--docs` também avisa link para uma seção (`pagina.md#titulo`) que não existe.

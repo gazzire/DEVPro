@@ -63,6 +63,43 @@ def link_rules(root, page, text, known):
                 yield number, "média", f"Link quebrado: {path}", "Corrija o endereço ou tire o link"
 
 
+HEADING = re.compile(r"^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$")
+MARKED = re.compile(r"""\b(?:id|name)\s*=\s*["']([^"']+)["']""")
+
+
+def anchors(text):
+    """Section addresses of a page, the way GitHub builds them."""
+    found, seen = {"top"}, {}
+    for _, line, inside in lines(text):
+        if inside:
+            continue
+        found.update(a.lower() for a in MARKED.findall(line))
+        if heading := HEADING.match(line):
+            title = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", heading.group(1))
+            title = re.sub(r"<[^>]+>|[`*]", "", title)
+            slug = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+            count = seen.get(slug, 0)
+            seen[slug] = count + 1
+            found.add(f"{slug}-{count}" if count else slug)
+    return found
+
+
+def anchor_rules(root, page, text, known):
+    for number, line, inside in lines(text):
+        if inside or "devpro: ok" in line:
+            continue
+        for target in LINK.findall(INLINE.sub("", line)):
+            path, _, part = target.partition("#")
+            if not part or ":" in path or path.startswith("/"):
+                continue
+            goal = page.parent / unquote(path.split("?")[0]) if path else page
+            if goal.suffix.lower() != ".md" or not goal.is_file() or goal.stat().st_size > review.LIMIT:
+                continue
+            content = goal.read_text(encoding="utf-8-sig", errors="replace")
+            if unquote(part).lower() not in anchors(content):
+                yield number, "baixa", f"Link para seção que não existe: {target}", "Use o nome atual da seção"
+
+
 def name_rules(root, page, text, known):
     found = endings(known)
     for number, line, inside in lines(text):
@@ -195,7 +232,7 @@ def silent(root, known, texts):
             yield "baixa", name, line, f"Opção do programa sem explicação na documentação: {option}", "Explique a opção no LEIA-ME"
 
 
-RULES = [link_rules, name_rules, command_rules, option_rules]
+RULES = [link_rules, anchor_rules, name_rules, command_rules, option_rules]
 
 
 def pages(root):
