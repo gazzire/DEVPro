@@ -102,6 +102,14 @@ python -m devpro C:\path\to\project --docs
 
 Compara os arquivos `.md` com o projeto: links quebrados e arquivos ou pastas que não existem mais, e comandos (`python`, `node`, `npm run`) que apontam para o nada. Também lista opções dos exemplos que o programa não aceita e opções do programa que nenhuma página explica. Links da internet não são abertos.
 
+## Sobras antes de entregar
+
+```powershell
+python -m devpro C:\path\to\project --leftovers
+```
+
+Pendências anotadas (`TODO`, `FIXME`), endereços de exemplo (`example.com`), texto de enchimento e espaços que ficaram por preencher. Pastas de teste e de exemplo não são conferidas.
+
 ## Salvar o relatório
 
 ```powershell
