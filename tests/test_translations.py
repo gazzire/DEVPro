@@ -38,6 +38,11 @@ class TranslationsTest(unittest.TestCase):
         self.assertEqual(sorted(f[1] for f in self.problems()),
                          ["README.pt-BR.md", "labels.py [pt]", "res/values-pt/strings.xml"])
 
+    def test_arb_and_empty_text(self):
+        self.write("lib/app_en.arb", '{"@@locale": "en", "a": "Hi {name}", "@a": {}, "b": "x"}')
+        self.write("lib/app_pt_BR.arb", '{"@@locale": "pt", "a": "Oi {name}", "b": " "}')
+        self.assertEqual([f[1:] for f in self.problems()], [("lib/app_pt_BR.arb", "Texto vazio em 'b'")])
+
     def test_quiet_when_equal(self):
         self.write("i18n/en/app.json", '{"a": "{n}"}')
         self.write("i18n/pt/app.json", '{"a": "{n}"}')
