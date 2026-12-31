@@ -1,13 +1,13 @@
-"""Leftovers that should not ship: pending notes, example addresses and filler text. Nothing is run."""
+"""Leftovers that should not ship: pending notes, example addresses, filler and half-done code. Nothing is run."""
 import os
 import re
 from pathlib import Path
 
-from devpro import docs, review
+from devpro import docs, review, stubs
 
 TEXT = {".py", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".vue", ".html", ".htm", ".css", ".php",
         ".java", ".kt", ".ps1", ".bat", ".sh", ".md", ".txt", ".json", ".toml", ".yml", ".yaml", ".xml"}
-SAMPLE = re.compile(r"(^|/)(tests?|__tests__|fixtures|examples?)/|(^|/)test_|[._](test|spec)\.|example|sample|(^|/)package-lock\.json$")
+SAMPLE = re.compile(r"(^|/)(tests?|__tests__|fixtures|examples?)/|(^|/)(test_|testes?[._])|[._](test|spec)\.|example|sample|(^|/)package-lock\.json$")
 RULES = [
     ("média", re.compile(r"(?:#|//|/\*|<!--|^\s*\*|^\s*(?:rem|::))\s*(?:TODO|FIXME|XXX|HACK)\b"),
      "Pendência anotada no código", "Resolva ou registre como tarefa"),
@@ -54,6 +54,8 @@ def check(target):
             if "devpro: ok" not in line:
                 findings += [(severity, name, number, problem, fix)
                              for severity, pattern, problem, fix in RULES if pattern.search(line)]
+        findings += [(severity, name, number, problem, fix)
+                     for number, severity, problem, fix in stubs.check(text, Path(name).suffix.lower())]
     findings.sort(key=lambda f: (review.ORDER.index(f[0]), f[1], f[2]))
     return findings, read, left
 

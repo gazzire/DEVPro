@@ -109,7 +109,7 @@ Compares the `.md` files with the project: broken links and files or folders tha
 ## Leftovers before shipping
 
 ```powershell
-python -m devpro C:\path\to\project --leftovers
+python -m devpro C:\path\to\project --leftovers   # also empty functions, "not implemented" and cut-off code
 ```
 
 Pending notes (`TODO`, `FIXME`), example addresses (`example.com`), filler text and blanks never filled in. Test and example folders are not checked.
