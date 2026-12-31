@@ -167,3 +167,11 @@ python -m devpro C:\path\to\project --hook
 ```
 
 Installs a git hook that stops a commit carrying an exposed key or another serious problem. An existing hook is never replaced. `--staged` runs the same check by hand.
+
+## Review a pull request
+
+```powershell
+python -m devpro --pr owner/name#12
+```
+
+Downloads a copy of a public project, reviews only what the pull request brings and gives the risk. Nothing is run and nothing is posted.

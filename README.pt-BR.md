@@ -167,3 +167,11 @@ python -m devpro C:\path\to\project --hook
 ```
 
 Instala um gancho do git que para o commit com chave exposta ou outro problema grave. Um gancho que já existe nunca é trocado. `--staged` faz a mesma conferência na hora.
+
+## Revisar um pedido (pull request)
+
+```powershell
+python -m devpro --pr dono/nome#12
+```
+
+Baixa uma cópia de um projeto público, revisa só o que o pedido traz e diz o risco. Nada é rodado e nada é publicado.
