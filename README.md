@@ -263,3 +263,7 @@ Title and description from the commits and files of the branch, with the risk an
 ```
 python -m devpro C:\path\to\project --pr-text main
 ```
+
+## Secrets that reach the browser
+
+The review warns when a variable with a public prefix (`VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_`, `NUXT_PUBLIC_`, `PUBLIC_`) is named as a secret, password or service key: its value is copied into the page.

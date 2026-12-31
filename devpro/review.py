@@ -112,6 +112,21 @@ def python_rules(text):
                     yield default.lineno, "média", "Lista ou dicionário como valor padrão é dividido entre as chamadas", "Use None e crie dentro da função"
 
 
+# Names with these prefixes are copied into the page, where anyone can read them.
+# Keys that are public by design (publishable, anon) are left alone.
+BROWSER = re.compile(r"\b(?:VITE|NEXT_PUBLIC|REACT_APP|EXPO_PUBLIC|NUXT_PUBLIC|PUBLIC)_[A-Z0-9_]*"
+                     r"(?:SECRET|PASSWORD|PASSWD|SENHA|PRIVATE|SERVICE_ROLE|SERVICE_KEY|ACCESS_TOKEN)[A-Z0-9_]*\b")
+
+
+def browser_rules(text):
+    seen = set()
+    for number, line in enumerate(text.splitlines(), 1):
+        for name in BROWSER.findall(line):
+            if name not in seen:
+                seen.add(name)
+                yield number, "alta", f"Segredo que vai parar no navegador: {name}", "Tire o prefixo público e use a chave só no servidor"
+
+
 def secret_rules(text):
     for number, line in enumerate(text.splitlines(), 1):
         key = SECRET.search(line)
@@ -123,7 +138,7 @@ def secret_rules(text):
 
 def check(text, suffix):
     """Findings of one file. A line with 'devpro: ok' was accepted by the author."""
-    found = list(secret_rules(text))
+    found = list(secret_rules(text)) + list(browser_rules(text))
     if suffix == ".py":
         found += python_rules(text)
         found += auth.python_rules(text)
