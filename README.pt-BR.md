@@ -294,3 +294,7 @@ python -m devpro C:\caminho\do\projeto --pairs main
 ```
 
 Lê o histórico do git e avisa quando ficou de fora um arquivo que costuma mudar junto com os que você mexeu. Sem mudança, lista os pares mais fortes.
+
+## Títulos
+
+O `--docs` também avisa título repetido dentro da mesma parte e seção sem nada embaixo.

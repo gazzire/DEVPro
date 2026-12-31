@@ -294,3 +294,7 @@ python -m devpro C:\path\to\project --pairs main
 ```
 
 Reads the git history and warns when a file that usually changes with the ones you touched was left out. With no change, it lists the strongest pairs.
+
+## Titles
+
+`--docs` also warns about a title repeated under the same parent and a section with nothing under it.
