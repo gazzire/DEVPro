@@ -19,6 +19,16 @@ Acha chaves e senhas escritas no código. A linha com `devpro: ok` é aceita.
 - Sites (JS, TS, HTML, Vue): XSS, SQL montado com texto, `eval`, certificado desligado, `debugger`.
 - PHP e WordPress: injeção de SQL, saída sem limpar (XSS), gravação sem nonce (CSRF), REST e AJAX sem conferir permissão, envio de arquivo sem conferir o tipo.
 
+## Skills e MCP
+
+```powershell
+python -m devpro C:\caminho\da\skill --agents
+```
+
+Confere o que um assistente obedece ou roda. Aponta:
+
+- caracteres invisíveis que escondem uma ordem.
+
 ## Bibliotecas
 
 ```powershell
