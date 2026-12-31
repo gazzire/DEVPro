@@ -298,3 +298,7 @@ Reads the git history and warns when a file that usually changes with the ones y
 ## Tests that cannot fail
 
 The review points out a Python test that checks nothing, or checks something that is always true.
+
+## Titles
+
+`--docs` also warns about a title repeated under the same parent and a section with nothing under it.

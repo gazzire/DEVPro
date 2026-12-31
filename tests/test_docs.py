@@ -14,6 +14,12 @@ def problems(files):
         return [f[3] for f in docs.check(folder)[0]]
 
 
+class Sections(unittest.TestCase):
+    def test_repeated_and_empty(self):
+        found = problems({"A.md": "# T\n## One\n### Added\nx\n## Two\n### Added\ny\n## Two\nz\n## Empty\n## Code\n```\n# x\n```\n## End\n"})
+        self.assertEqual(found, ["Título repetido: Two (já na linha 5)", "Seção vazia: Empty", "Seção vazia: End"])
+
+
 class Files(unittest.TestCase):
     def test_broken_link(self):
         found = problems({"README.md": "[a](docs/old.md) [b](docs/new.md#x) [c](https://x.dev) [d](#top)\n"
@@ -41,6 +47,6 @@ class Files(unittest.TestCase):
 
     def test_missing_section(self):
         found = problems({"README.md": "# Use it\n## Use it\n[a](#use-it) [b](#use-it-1) [c](#gone) [d](b.md#configura\u00e7\u00e3o-r\u00e1pida) [e](b.md#old)\n",
-                          "b.md": "## `Configura\u00e7\u00e3o` r\u00e1pida\n"})
+                          "b.md": "## `Configura\u00e7\u00e3o` r\u00e1pida\nx\n"})
         self.assertEqual(found, ["Link para se\u00e7\u00e3o que n\u00e3o existe: #gone",
                                  "Link para se\u00e7\u00e3o que n\u00e3o existe: b.md#old"])
