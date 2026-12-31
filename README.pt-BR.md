@@ -110,6 +110,7 @@ Compara os arquivos `.md` com o projeto: links quebrados e arquivos ou pastas qu
 
 ```powershell
 python -m devpro C:\path\to\project --leftovers   # também função vazia, "não implementado" e código cortado
+python -m devpro C:\path\to\project --translations   # texto faltando, {nome} perdido, arquivo que não abre
 ```
 
 Pendências anotadas (`TODO`, `FIXME`), endereços de exemplo (`example.com`), texto de enchimento e espaços que ficaram por preencher. Pastas de teste e de exemplo não são conferidas.
