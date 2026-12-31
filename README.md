@@ -29,6 +29,7 @@ Audits what an assistant obeys or runs. It flags:
 
 - invisible characters that hide an instruction.
 - orders to drop the rules or to act without telling the user, also inside hidden comments.
+- commands that download and run, hidden commands, mass deletion, reading of stored keys and addresses used to take data out.
 
 ## Libraries
 
