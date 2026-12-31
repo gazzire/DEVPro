@@ -1,0 +1,108 @@
+"""Compare the documentation (.md) with the files of the project. Nothing is run and nothing is downloaded."""
+import os
+import re
+from pathlib import Path
+from urllib.parse import unquote
+
+from devpro import review
+
+FENCE = re.compile(r"^\s*(```|~~~)")
+INLINE = re.compile(r"`([^`\n]+)`")
+LINK = re.compile(r"""\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)""")
+PATH = re.compile(r"^(?:\./)?[\w.\-]+(?:/[\w.\-]+)*(?:/|\.(?:py|js|mjs|cjs|ts|json|md|toml|yml|yaml|html|css|php|ps1|bat|sh|java|txt))$")
+
+
+def lines(text):
+    """(number, line, inside a code block)."""
+    inside = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if FENCE.match(line):
+            inside = not inside
+            continue
+        yield number, line, inside
+
+
+def tree(root):
+    """Every file and folder of the project, as paths from its root."""
+    found = set()
+    for folder, names, filenames in os.walk(root):
+        names[:] = [n for n in names if n not in review.SKIP]
+        base = Path(folder).relative_to(root)
+        found.update((base / n).as_posix() for n in names + filenames)
+    return found
+
+
+def link_rules(root, page, text, known):
+    for number, line, inside in lines(text):
+        if inside or "devpro: ok" in line:
+            continue
+        for target in LINK.findall(INLINE.sub("", line)):
+            path = unquote(target.split("#")[0].split("?")[0])
+            if not path or ":" in path:
+                continue
+            goal = os.path.normpath(root / path.lstrip("/") if path.startswith("/") else page.parent / path)
+            # a link that leaves the project (../../issues) belongs to the site that shows it
+            if os.path.commonpath([goal, os.path.abspath(root)]) == os.path.abspath(root) and not os.path.exists(goal):
+                yield number, "média", f"Link quebrado: {path}", "Corrija o endereço ou tire o link"
+
+
+def name_rules(root, page, text, known):
+    for number, line, inside in lines(text):
+        if inside or "devpro: ok" in line:
+            continue
+        for word in INLINE.findall(LINK.sub("", line)):
+            if "/" not in word or not PATH.match(word) or set(word.split("/")) & review.SKIP:
+                continue
+            name = word.removeprefix("./").rstrip("/")
+            if not any(k == name or k.endswith("/" + name) for k in known) and not (page.parent / name).exists():
+                yield number, "baixa", f"Arquivo ou pasta citado que não existe: {word}", "Atualize o nome ou tire a citação"
+
+
+RULES = [link_rules, name_rules]
+
+
+def pages(root):
+    if root.is_file():
+        yield root
+        return
+    for folder, names, filenames in os.walk(root):
+        names[:] = sorted(n for n in names if n not in review.SKIP)
+        for filename in sorted(filenames):
+            path = Path(folder) / filename
+            if path.suffix.lower() == ".md" and not path.is_symlink():
+                yield path
+
+
+def check(target):
+    """(findings, pages read, pages left out), in the same shape as review.review."""
+    root = Path(target).absolute()
+    if not root.exists():
+        raise ValueError(f"not found: {target}")
+    base = root.parent if root.is_file() else root
+    known = tree(base)
+    findings, read, left = [], 0, []
+    for page in pages(root):
+        name = page.relative_to(base).as_posix()
+        try:
+            if page.stat().st_size > review.LIMIT:
+                left.append(f"{name} (grande demais)")
+                continue
+            text = page.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError):
+            left.append(f"{name} (não deu para ler)")
+            continue
+        read += 1
+        for rule in RULES:
+            findings += [(severity, name, line, problem, fix) for line, severity, problem, fix in rule(base, page, text, known)]
+    findings.sort(key=lambda f: (review.ORDER.index(f[0]), f[1], f[2]))
+    return findings, read, left
+
+
+def to_text(findings, read, left):
+    out = [f"Documentação: {read} arquivos .md lidos, {len(findings)} apontamentos"]
+    for severity, name, line, problem, fix in findings:
+        out.append(f"\n[{severity}] {name}:{line}\n  {problem}\n  Como corrigir: {fix}")
+    if left:
+        out.append("\nNão examinados:" + "".join(f"\n  {item}" for item in left))
+    out.append("\nLinks da internet não são abertos.")
+    return "\n".join(out)

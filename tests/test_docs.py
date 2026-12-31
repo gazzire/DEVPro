@@ -1,0 +1,28 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from devpro import docs
+
+
+def problems(files):
+    with tempfile.TemporaryDirectory() as folder:
+        for name, text in files.items():
+            path = Path(folder) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        return [f[3] for f in docs.check(folder)[0]]
+
+
+class Files(unittest.TestCase):
+    def test_broken_link(self):
+        found = problems({"README.md": "[a](docs/old.md) [b](docs/new.md#x) [c](https://x.dev) [d](#top)\n"
+                                       "[e](../../issues)\n```\n[f](gone.md)\n```\n`[g](gone.md)`\n",
+                          "docs/new.md": "[back](../README.md) [root](/README.md)\n"})
+        self.assertEqual(found, ["Link quebrado: docs/old.md"])
+
+    def test_missing_file(self):
+        found = problems({"README.md": "`src/old.py` `src/new.py` `new.py` `old-folder/` `and/or` `dist/app.js` `C:/x/y.py` `<pasta>/a.py`\n",
+                          "src/new.py": ""})
+        self.assertEqual(found, ["Arquivo ou pasta citado que não existe: src/old.py",
+                                 "Arquivo ou pasta citado que não existe: old-folder/"])

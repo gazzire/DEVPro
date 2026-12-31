@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import __version__, advisories, deps, draft, public, review
+from . import __version__, advisories, deps, docs, draft, public, review
 
 
 def main(argv=None):
@@ -15,6 +15,7 @@ def main(argv=None):
                         help="procura falhas conhecidas nas bibliotecas (envia só nomes e versões para osv.dev)")
     parser.add_argument("--draft", metavar="ARQUIVO:LINHA", help="rascunho de denúncia particular de um apontamento")
     parser.add_argument("--github", metavar="DONO/NOME", help="baixa uma cópia de um projeto público e revisa")
+    parser.add_argument("--docs", action="store_true", help="confere os arquivos .md contra o projeto")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
@@ -26,6 +27,8 @@ def main(argv=None):
             print(draft.draft(args.target, args.draft))
         elif args.advisories:
             print(advisories.check(args.target))
+        elif args.docs:
+            print(docs.to_text(*docs.check(args.target)))
         elif args.deps:
             print(deps.to_text(*deps.packages(args.target)))
         else:
