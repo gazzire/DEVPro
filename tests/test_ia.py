@@ -1,0 +1,18 @@
+import unittest
+
+from devpro import review
+
+
+def lines(code, word, suffix=".py"):
+    return [f[0] for f in review.check(code, suffix) if word in f[2]]
+
+
+class Prompt(unittest.TestCase):
+    def test_user_text_in_the_instructions(self):
+        self.assertEqual(lines('client.messages.create(system=f"Help {user_name}", messages=m)', "instruções"), [1])
+        self.assertEqual(lines('m = [{"role": "system", "content": "Rules: " + question}]', "instruções"), [1])
+        self.assertEqual(lines("const m = { role: 'system', content: `Help ${req.body.name}` }", "instruções", ".js"), [1])
+
+    def test_user_text_in_its_own_message(self):
+        self.assertFalse(lines('m = [{"role": "system", "content": "Fixed"}, {"role": "user", "content": question}]', "instruções"))
+        self.assertFalse(lines('system = f"Today is {date}"\nf(system=system)', "instruções"))

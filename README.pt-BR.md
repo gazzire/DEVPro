@@ -92,3 +92,7 @@ A revisão (ou o `--docs`) em JSON: gravidade, arquivo, linha, problema e corre�
 Em Python (Flask e FastAPI), avisa endereços que gravam ou apagam sem sinal de conferir quem está logado. É suspeita: confira no código.
 
 A mesma conferência vale para Node com Express (`app.post`, `router.delete`...).
+
+## Programas que usam IA
+
+- Texto do usuário misturado nas instruções do modelo (injeção de comando na IA), em Python e JavaScript.

@@ -6,7 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from devpro import auth, php
+from devpro import ai, auth, php
 
 
 SKIP = {".git", "node_modules", "dist", "build", "venv", ".venv", "vendor", "__pycache__", "target", "bin", "obj"}
@@ -118,11 +118,13 @@ def check(text, suffix):
     if suffix == ".py":
         found += python_rules(text)
         found += auth.python_rules(text)
+        found += ai.prompt_python(text)
     elif suffix == ".php":
         found += php.rules(text)
     elif suffix in WEB:
         found += web_rules(text)
         found += auth.node_rules(text)
+        found += ai.prompt_js(text)
     lines = text.splitlines()
     return [f for f in found if "devpro: ok" not in "".join(lines[f[0] - 1:f[0]])]
 
