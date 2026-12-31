@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from devpro import ai, auth, loops, php, screen
+from devpro import actions, ai, auth, loops, php, screen
 from devpro.parsed import parse
 
 
@@ -130,6 +130,8 @@ def check(text, suffix):
         found += ai.output_python(text)
         found += ai.load_python(text)
         found += loops.python_rules(text)
+    elif suffix in (".yml", ".yaml") and actions.is_workflow(text):
+        found += actions.rules(text)
     elif suffix == ".php":
         found += php.rules(text)
     elif suffix in WEB:
