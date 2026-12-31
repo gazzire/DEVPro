@@ -109,3 +109,7 @@ Writes the report to a new file. An existing file is never written over.
 In Python (Flask and FastAPI), warns about addresses that save or delete with no sign of checking who is logged in. It is a suspicion: confirm in the code.
 
 The same check works in Node with Express (`app.post`, `router.delete`...).
+
+## Programs that use AI
+
+- User text mixed into the model instructions (prompt injection), in Python and JavaScript.
