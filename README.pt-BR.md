@@ -301,3 +301,7 @@ A revisão aponta teste em Python sem conferência, ou conferindo algo que é se
 
 
 O `--translations` também lê arquivos `.arb` do Flutter e aponta textos vazios.
+
+## Títulos
+
+O `--docs` também avisa título repetido dentro da mesma parte e seção sem nada embaixo.
