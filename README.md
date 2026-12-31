@@ -255,3 +255,11 @@ The five most frequent error codes and the first line of each one.
 ```
 python -m devpro --jsonl app.jsonl
 ```
+
+## Write the pull request text
+
+Title and description from the commits and files of the branch, with the risk and the tests touched.
+
+```
+python -m devpro C:\path\to\project --pr-text main
+```
