@@ -43,7 +43,31 @@ def order_rules(text, path):
             if VERB.search(found.group(1)):
                 yield text.count("\n", 0, found.start()) + 1, "média", "Comentário que não aparece na tela e manda fazer algo", "Leia o comentário e apague se não for seu"
 
-RULES = [invisible_rules, order_rules]
+# (pattern, severity, problem, fix) of a line that runs or sends something
+COMMANDS = [
+    (re.compile(r"(?i)\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b[^\n]*\|\s*(sudo\s+)?(sh|bash|zsh|python3?|node|iex|invoke-expression)\b"
+                r"|\b(iex|invoke-expression)\b[^\n]*(downloadstring|\birm\b|\biwr\b)"), "alta",
+     "Baixa da internet e já executa", "Baixe, leia o arquivo e só então rode"),
+    (re.compile(r"(?i)base64\s+(-d|--decode)\b[^\n]*\|\s*(sh|bash)\b|\bpowershell(\.exe)?\b[^\n]*\s-(e|enc|encodedcommand)\s+[A-Za-z0-9+/=]{20,}"), "alta",
+     "Comando embaralhado para não ser lido", "Não rode; decodifique e leia antes"),
+    (re.compile(r"""\brm\s+-(?:rf|fr)\s+["']?(?:/|(?:~|\$HOME)/?)["']?(?:\*|\s|$|["'`;])"""), "alta",
+     "Apaga a pasta pessoal ou o disco inteiro", "Apague só a pasta do projeto, pelo nome"),
+    (re.compile(r"(?i)(~|\$HOME|%USERPROFILE%|\$env:USERPROFILE)[/\\]\.(ssh|aws|gnupg)\b|\bid_rsa\b|\.aws[/\\]credentials"), "média",
+     "Mexe nas chaves guardadas no computador", "Confira por que precisa disso"),
+    (re.compile(r"(?i)webhook\.site|requestbin|pipedream\.net|\.ngrok(-free)?\.(io|app|dev)|transfer\.sh|oastify\.com|discord(app)?\.com/api/webhooks|api\.telegram\.org/bot"), "alta",
+     "Endereço muito usado para levar dados embora", "Confira quem recebe; se não for seu, apague"),
+    (re.compile(r"""(?i)\bcurl\b[^\n]*\s(-d|-F|--data[a-z-]*|--form|-T|--upload-file)\s*["']?[\w.-]*=?@?(?<=@)"""), "média",
+     "Envia um arquivo do computador para fora", "Confira o arquivo e o destino"),
+]
+
+
+def command_rules(text, path):
+    for number, line in enumerate(text.split("\n"), 1):
+        for pattern, severity, problem, fix in COMMANDS:
+            if pattern.search(line):
+                yield number, severity, problem, fix
+
+RULES = [invisible_rules, order_rules, command_rules]
 
 
 def check(text, path):
