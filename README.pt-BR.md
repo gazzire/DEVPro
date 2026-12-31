@@ -139,3 +139,11 @@ python -m devpro C:\path\to\project --api openapi.json
 ```
 
 Compara os endereços do código (Flask, FastAPI, Express) com a descrição OpenAPI em JSON: o que falta de cada lado.
+
+## Bibliotecas novas numa mudança
+
+```powershell
+python -m devpro C:\path\to\project --new-deps main
+```
+
+Lista as bibliotecas incluídas ou com versão trocada desde `main` (arquivos de trava e `package.json`).
