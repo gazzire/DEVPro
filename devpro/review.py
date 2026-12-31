@@ -120,6 +120,7 @@ def check(text, suffix):
         found += auth.python_rules(text)
         found += ai.prompt_python(text)
         found += ai.output_python(text)
+        found += ai.load_python(text)
     elif suffix == ".php":
         found += php.rules(text)
     elif suffix in WEB:

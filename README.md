@@ -98,3 +98,5 @@ The same check works in Node with Express (`app.post`, `router.delete`...).
 - User text mixed into the model instructions (prompt injection), in Python and JavaScript.
 
 - Model answer run as code or command, used in a database query or shown as HTML.
+
+- AI model loaded in a way that can run hidden code (`torch.load`, `joblib.load`, `trust_remote_code`).

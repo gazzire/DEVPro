@@ -28,3 +28,14 @@ class Output(unittest.TestCase):
     def test_answer_only_shown_as_text(self):
         self.assertFalse(lines("r = llm.invoke(q)\nprint(r)\n", "Resposta da IA"))
         self.assertFalse(lines("r = sum(a)\neval(r)\n", "Resposta da IA"))
+
+
+class Load(unittest.TestCase):
+    def test_unsafe_load(self):
+        for code in ('AutoModel.from_pretrained("x", trust_remote_code=True)', "torch.load(p)", "joblib.load(p)",
+                     "np.load(p, allow_pickle=True)", "keras.models.load_model(p, safe_mode=False)"):
+            self.assertEqual(len(review.check(code, ".py")), 1, code)
+
+    def test_safe_load(self):
+        for code in ("torch.load(p, weights_only=True)", "np.load(p)", "load_model(p)"):
+            self.assertFalse(review.check(code, ".py"), code)
