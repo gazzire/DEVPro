@@ -2,19 +2,21 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, deps, docs, draft, export, hook, newdeps, pins, public, review, risk, testruns
+from . import __version__, advisories, agents, api, deps, docs, draft, export, hook, newdeps, pins, pr, public, review, risk, testruns
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr):
         raise ValueError("--format vale para a revisão, --agents e --docs")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
     if args.api:
         return api.compare(args.target, args.api)
+    if args.pr:
+        return pr.look(args.pr)
     if args.github:
         return public.look(args.github)
     if args.pin:
@@ -57,6 +59,7 @@ def main(argv=None):
                         help="risco da mudança desde BASE: alto, médio ou baixo, com os motivos")
     parser.add_argument("--staged", action="store_true", help="confere o que vai no próximo commit; para se for grave")
     parser.add_argument("--hook", action="store_true", help="instala essa conferência antes de cada commit")
+    parser.add_argument("--pr", metavar="DONO/NOME#N", help="baixa e revisa um pedido (pull request) de um projeto público")
     parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão, --agents e --docs)")
     parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
     parser.add_argument("--compare-tests", nargs=2, metavar=("ANTES", "AGORA"), help="compara dois relatórios de teste (JUnit XML)")
