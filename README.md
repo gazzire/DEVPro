@@ -122,6 +122,14 @@ python -m devpro C:\path\to\project --versions
 
 Compares the version in the changelog, `pyproject.toml`, `package.json`, `__version__` and the version line of the README.
 
+## Large files and repeated code
+
+```powershell
+python -m devpro C:\path\to\project --big
+```
+
+Files over 500 lines and blocks of 12 lines or more written twice. Copy and backup folders are left out. Nothing is changed.
+
 ## Save the report
 
 ```powershell
