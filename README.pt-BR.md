@@ -32,6 +32,12 @@ Confere o que um assistente obedece ou roda. Aponta:
 - comandos que baixam e já executam, comandos embaralhados, apagar tudo, leitura de chaves guardadas e endereços usados para levar dados.
 - configuração MCP arriscada: abre pelo terminal, pacote sem versão fixa, http sem proteção, ferramenta que roda sem pedir.
 
+Uma ferramenta pode mudar depois que você confiou nela. Guarde como está agora, e o `--agents` lista o que mudou:
+
+```powershell
+python -m devpro C:\caminho\da\skill --pin
+```
+
 ## Bibliotecas
 
 ```powershell

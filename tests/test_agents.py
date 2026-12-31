@@ -1,10 +1,12 @@
 import contextlib
 import io
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from devpro import agents, cli, mcp
+from devpro import agents, cli, mcp, pins
 
 
 def problems(text, name="SKILL.md"):
@@ -68,6 +70,20 @@ class Settings(unittest.TestCase):
                      '{"mcpServers": {"a": {"url": "http://127.0.0.1:8000"}}}', '{"permissions": {"allow": ["Bash(git status)"]}}',
                      '[1, 2]', 'not json'):
             self.assertFalse(self.found(text), text)
+
+class Pins(unittest.TestCase):
+    def test_says_what_changed(self):
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as home,                 mock.patch.dict(os.environ, {"DEVPRO_HOME": home}):
+            skill = Path(folder, "SKILL.md")
+            skill.write_text("a", encoding="utf-8")
+            self.assertNotIn("guardou", agents.report(folder))
+            pins.pin(folder)
+            self.assertIn("Nada mudou", agents.report(folder))
+            skill.write_text("b", encoding="utf-8")
+            Path(folder, "x.sh").write_text("ls", encoding="utf-8")
+            text = agents.report(folder)
+            self.assertIn("mudou: SKILL.md", text)
+            self.assertIn("novo: x.sh", text)
 
 if __name__ == "__main__":
     unittest.main()
