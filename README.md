@@ -264,6 +264,14 @@ python -m devpro --short output.txt
 npm test 2>&1 | python -m devpro --short -
 ```
 
+## Licenses of the libraries
+
+Groups the libraries by what their license asks: open your code, open changes to the library, keep the notice, or unknown. Reads only what is on disk. Not legal advice.
+
+```
+python -m devpro path/to/project --licenses
+```
+
 ## Errors of a JSONL log
 
 The five most frequent error codes and the first line of each one.
