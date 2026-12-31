@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, endpoints, env, exists, export, hook, jsonl, leftovers, newdeps, pins, pr, prtext, public, review, risk, score, testruns, versions
+from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, endpoints, env, exists, export, hook, jsonl, leftovers, newdeps, pins, pr, prtext, public, review, risk, score, testruns, translations, versions
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
@@ -10,7 +10,7 @@ SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 def _report(args):
     if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.exists or args.versions or args.env or args.routes or args.pr_text or args.jsonl or args.log or args.score):
-        raise ValueError("--format vale para a revisão, --agents, --docs, --leftovers e --big")
+        raise ValueError("--format vale para a revisão, --agents, --docs, --leftovers, --big e --translations")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
     if args.api:
@@ -35,6 +35,8 @@ def _report(args):
         return SHAPES.get(args.format, big.to_text)(*big.check(args.target))
     if args.leftovers:
         return SHAPES.get(args.format, leftovers.to_text)(*leftovers.check(args.target))
+    if args.translations:
+        return SHAPES.get(args.format, translations.to_text)(*translations.check(args.target))
     if args.new_deps:
         return newdeps.to_text(newdeps.compare(args.target, args.new_deps))
     if args.risk:
@@ -79,6 +81,8 @@ def main(argv=None):
     parser.add_argument("--big", action="store_true", help="arquivos grandes demais e trechos repetidos")
     parser.add_argument("--leftovers", action="store_true",
                         help="sobras antes de entregar: TODO, endereço de exemplo, texto de enchimento")
+    parser.add_argument("--translations", action="store_true",
+                        help="traduções quebradas: texto faltando, código {nome} perdido e arquivo que não abre")
     parser.add_argument("--agents", action="store_true",
                         help="audita skills, configurações MCP e scripts de um assistente")
     parser.add_argument("--pin", action="store_true",
