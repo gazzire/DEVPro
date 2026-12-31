@@ -270,6 +270,7 @@ Groups the libraries by what their license asks: open your code, open changes to
 
 ```
 python -m devpro path/to/project --licenses
+python -m devpro release.zip --licenses    # which notices are missing in the package
 ```
 
 ## Errors of a JSONL log
