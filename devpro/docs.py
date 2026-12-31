@@ -154,7 +154,10 @@ def libraries(known, root):
     text = ""
     for name in known:
         if re.search(r"(^|/)(requirements[^/]*\.txt|pyproject\.toml|Pipfile|setup\.py)$", name):
-            text += (root / name).read_text(encoding="utf-8", errors="replace").lower()
+            try:
+                text += (root / name).read_text(encoding="utf-8", errors="replace").lower()
+            except OSError:
+                continue
     return text
 
 

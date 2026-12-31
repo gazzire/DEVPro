@@ -39,6 +39,11 @@ class Files(unittest.TestCase):
                           "app/__main__.py": "", "run.py": "", "tool.mjs": "", "package.json": '{"scripts": {"test": "x"}}'})
         self.assertEqual([f.split(": ", 1)[1] for f in found], ["-m old", "gone.py", "gone.mjs", "npm run deploy"])
 
+    def test_unreadable_library_file(self):
+        # a folder with the name of a library file cannot be read as a file
+        found = problems({"README.md": "`python -m app`\n", "app/__main__.py": "", "requirements.txt/x": ""})
+        self.assertEqual(found, [])
+
     def test_options(self):
         code = 'p.add_argument("--fast")\np.add_argument("--quiet")\np.add_argument("--x", help=argparse.SUPPRESS)\n'
         found = problems({"README.md": "`python run.py --fast --slow`\n```\npython run.py && git log --oneline\npython -m pip install --upgrade x\n```\n",
