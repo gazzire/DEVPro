@@ -38,6 +38,10 @@ A tool can change after you trusted it. Remember it as it is now, and `--agents`
 python -m devpro C:\path\to\skill --pin
 ```
 
+## JSON and SARIF
+
+`--format json` or `--format sarif` gives the same findings for other tools.
+
 ## Libraries
 
 ```powershell
@@ -97,6 +101,8 @@ python -m devpro C:\path\to\project --out report.txt
 ```
 
 Writes the report to a new file. An existing file is never written over.
+
+`--format json` (or `sarif`) also works with `--docs`.
 
 ## JSON for other programs
 
