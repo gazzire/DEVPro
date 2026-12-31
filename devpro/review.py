@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from devpro import php
+from devpro import auth, php
 
 
 SKIP = {".git", "node_modules", "dist", "build", "venv", ".venv", "vendor", "__pycache__", "target", "bin", "obj"}
@@ -122,6 +122,7 @@ def check(text, suffix):
     found = list(secret_rules(text))
     if suffix == ".py":
         found += python_rules(text)
+        found += auth.python_rules(text)
     elif suffix == ".php":
         found += php.rules(text)
     elif suffix in WEB:

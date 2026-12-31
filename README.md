@@ -103,3 +103,7 @@ python -m devpro C:\path\to\project --out report.txt
 Writes the report to a new file. An existing file is never written over.
 
 `--format json` (or `sarif`) also works with `--docs`.
+
+## Login
+
+In Python (Flask and FastAPI), warns about addresses that save or delete with no sign of checking who is logged in. It is a suspicion: confirm in the code.

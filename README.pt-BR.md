@@ -103,3 +103,7 @@ python -m devpro C:\path\to\project --out relatorio.txt
 Grava o relatório em um arquivo novo. Arquivo que já existe nunca é sobrescrito.
 
 `--format json` (ou `sarif`) também vale com `--docs`.
+
+## Login
+
+Em Python (Flask e FastAPI), avisa endereços que gravam ou apagam sem sinal de conferir quem está logado. É suspeita: confira no código.
