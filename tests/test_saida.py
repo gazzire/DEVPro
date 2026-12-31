@@ -26,9 +26,9 @@ class Save(unittest.TestCase):
             self.assertEqual(run(folder, "--out", str(goal))[0], 1)
             self.assertEqual(goal.read_text(encoding="utf-8"), "keep")
 
-    def test_json(self):
+    def test_docs_as_json(self):
         with tempfile.TemporaryDirectory() as folder:
-            Path(folder, "a.py").write_text("eval(x)\n", encoding="utf-8")
-            report = json.loads(run(folder, "--json")[1])
-            self.assertEqual((report["read"], report["findings"][0]["file"], report["findings"][0]["line"]), (1, "a.py", 1))
-            self.assertEqual(run(folder, "--json", "--deps")[0], 1)
+            Path(folder, "README.md").write_text("[a](gone.md)\n", encoding="utf-8")
+            report = json.loads(run(folder, "--docs", "--format", "json")[1])
+            self.assertEqual((report["findings"][0]["file"], report["findings"][0]["line"]), ("README.md", 1))
+            self.assertEqual(run(folder, "--deps", "--format", "json")[0], 1)

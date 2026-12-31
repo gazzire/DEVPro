@@ -2,15 +2,15 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, deps, docs, draft, pins, public, review, testruns
+from . import __version__, advisories, agents, deps, docs, draft, export, pins, public, review, testruns
+
+
+SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.json:
-        if args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.agents or args.pin:
-            raise ValueError("--json vale para a revisão e para --docs")
-        result = docs.check(args.target) if args.docs else review.review(args.target, args.changes)
-        return review.to_json(*result)
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin):
+        raise ValueError("--format vale para a revisão, --agents e --docs")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
     if args.api:
@@ -20,16 +20,16 @@ def _report(args):
     if args.pin:
         return pins.pin(args.target)
     if args.agents:
-        return agents.report(args.target)
+        return SHAPES[args.format](*agents.audit(args.target)) if args.format else agents.report(args.target)
     if args.draft:
         return draft.draft(args.target, args.draft)
     if args.advisories:
         return advisories.check(args.target)
     if args.docs:
-        return docs.to_text(*docs.check(args.target))
+        return SHAPES.get(args.format, docs.to_text)(*docs.check(args.target))
     if args.deps:
         return deps.to_text(*deps.packages(args.target))
-    return review.to_text(*review.review(args.target, args.changes))
+    return SHAPES.get(args.format, review.to_text)(*review.review(args.target, args.changes))
 
 
 def main(argv=None):
@@ -47,8 +47,8 @@ def main(argv=None):
                         help="audita skills, configurações MCP e scripts de um assistente")
     parser.add_argument("--pin", action="store_true",
                         help="guarda como os arquivos estão, para o --agents avisar o que mudar")
+    parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão, --agents e --docs)")
     parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
-    parser.add_argument("--json", action="store_true", help="relatório em JSON (revisão e --docs)")
     parser.add_argument("--compare-tests", nargs=2, metavar=("ANTES", "AGORA"), help="compara dois relatórios de teste (JUnit XML)")
     parser.add_argument("--api", metavar="OPENAPI.json", help="compara os endereços do código com a descrição da API")
     parser.add_argument("--version", action="version", version=__version__)
