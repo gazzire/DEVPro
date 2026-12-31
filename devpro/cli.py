@@ -5,6 +5,20 @@ import sys
 from . import __version__, advisories, deps, docs, draft, public, review
 
 
+def _report(args):
+    if args.github:
+        return public.look(args.github)
+    if args.draft:
+        return draft.draft(args.target, args.draft)
+    if args.advisories:
+        return advisories.check(args.target)
+    if args.docs:
+        return docs.to_text(*docs.check(args.target))
+    if args.deps:
+        return deps.to_text(*deps.packages(args.target))
+    return review.to_text(*review.review(args.target, args.changes))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="devpro", description="Revisa código-fonte por regras fixas.")
     parser.add_argument("target", nargs="?", default=".", help="pasta do projeto ou arquivo")
@@ -16,23 +30,19 @@ def main(argv=None):
     parser.add_argument("--draft", metavar="ARQUIVO:LINHA", help="rascunho de denúncia particular de um apontamento")
     parser.add_argument("--github", metavar="DONO/NOME", help="baixa uma cópia de um projeto público e revisa")
     parser.add_argument("--docs", action="store_true", help="confere os arquivos .md contra o projeto")
+    parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
-        if args.github:
-            print(public.look(args.github))
-        elif args.draft:
-            print(draft.draft(args.target, args.draft))
-        elif args.advisories:
-            print(advisories.check(args.target))
-        elif args.docs:
-            print(docs.to_text(*docs.check(args.target)))
-        elif args.deps:
-            print(deps.to_text(*deps.packages(args.target)))
+        report = _report(args)
+        if args.out:
+            with open(args.out, "x", encoding="utf-8") as file:  # never writes over an existing file
+                file.write(report + "\n")
+            print(f"Relatório salvo em {args.out}")
         else:
-            print(review.to_text(*review.review(args.target, args.changes)))
+            print(report)
     except (OSError, ValueError) as error:
         print(f"devpro: {error}", file=sys.stderr)
         return 1

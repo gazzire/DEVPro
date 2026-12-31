@@ -1,0 +1,26 @@
+import contextlib
+import io
+import tempfile
+import unittest
+from pathlib import Path
+
+from devpro import cli
+
+
+def run(*args):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = cli.main(list(args))
+    return code, out.getvalue()
+
+
+class Save(unittest.TestCase):
+    def test_saves_and_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "a.py").write_text("eval(x)\n", encoding="utf-8")
+            goal = Path(folder, "report.txt")
+            self.assertEqual(run(folder, "--out", str(goal))[0], 0)
+            self.assertIn("a.py:1", goal.read_text(encoding="utf-8"))
+            goal.write_text("keep", encoding="utf-8")
+            self.assertEqual(run(folder, "--out", str(goal))[0], 1)
+            self.assertEqual(goal.read_text(encoding="utf-8"), "keep")
