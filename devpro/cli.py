@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, deps, docs, draft, exists, export, hook, leftovers, newdeps, pins, pr, public, review, risk, testruns, versions
+from . import __version__, advisories, agents, api, big, deps, docs, draft, exists, export, hook, leftovers, newdeps, pins, pr, public, review, risk, testruns, versions
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
@@ -10,7 +10,7 @@ SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 def _report(args):
     if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.exists or args.versions):
-        raise ValueError("--format vale para a revisão, --agents, --docs e --leftovers")
+        raise ValueError("--format vale para a revisão, --agents, --docs, --leftovers e --big")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
     if args.api:
@@ -31,6 +31,8 @@ def _report(args):
         return advisories.check(args.target)
     if args.docs:
         return SHAPES.get(args.format, docs.to_text)(*docs.check(args.target))
+    if args.big:
+        return SHAPES.get(args.format, big.to_text)(*big.check(args.target))
     if args.leftovers:
         return SHAPES.get(args.format, leftovers.to_text)(*leftovers.check(args.target))
     if args.new_deps:
@@ -61,6 +63,7 @@ def main(argv=None):
     parser.add_argument("--draft", metavar="ARQUIVO:LINHA", help="rascunho de denúncia particular de um apontamento")
     parser.add_argument("--github", metavar="DONO/NOME", help="baixa uma cópia de um projeto público e revisa")
     parser.add_argument("--docs", action="store_true", help="confere os arquivos .md contra o projeto")
+    parser.add_argument("--big", action="store_true", help="arquivos grandes demais e trechos repetidos")
     parser.add_argument("--leftovers", action="store_true",
                         help="sobras antes de entregar: TODO, endereço de exemplo, texto de enchimento")
     parser.add_argument("--agents", action="store_true",
