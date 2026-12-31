@@ -301,3 +301,7 @@ The review points out a Python test that checks nothing, or checks something tha
 
 
 `--translations` also reads Flutter `.arb` files and points out empty texts.
+
+## Titles
+
+`--docs` also warns about a title repeated under the same parent and a section with nothing under it.
