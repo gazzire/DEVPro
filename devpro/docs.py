@@ -136,6 +136,7 @@ def exists(page, found, path):
     return name in found or (page.parent / name).exists()
 
 
+@lru_cache(maxsize=1)
 def scripts(known, root):
     found = set()
     for name in known:
@@ -147,6 +148,7 @@ def scripts(known, root):
     return found
 
 
+@lru_cache(maxsize=1)
 def libraries(known, root):
     """Text of the files that declare libraries, to accept python -m of a dependency."""
     text = ""
@@ -267,7 +269,8 @@ def check(target):
     base = root.parent if root.is_file() else root
     known = frozenset(tree(base))
     programs.cache_clear()
-    endings.cache_clear()
+    for cached in (endings, scripts, libraries):
+        cached.cache_clear()
     findings, read, left, texts = [], 0, [], []
     found = {page.relative_to(base).as_posix(): page for page in pages(root)}
     skipped = ignored(base, list(found))
