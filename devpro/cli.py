@@ -2,14 +2,14 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, endpoints, env, exists, export, hook, jsonl, leftovers, newdeps, pairs, pins, pr, prtext, public, review, risk, score, testruns, translations, versions
+from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, endpoints, env, exists, export, hook, jsonl, leftovers, newdeps, pairs, pins, pr, prtext, public, review, risk, score, shorten, testruns, translations, versions
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.pairs or args.exists or args.versions or args.env or args.routes or args.pr_text or args.jsonl or args.log or args.score):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.pairs or args.exists or args.versions or args.env or args.routes or args.pr_text or args.jsonl or args.log or args.score or args.short):
         raise ValueError("--format vale para a revisão, --agents, --docs, --leftovers, --big e --translations")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
@@ -53,6 +53,8 @@ def _report(args):
         return score.check(args.target)
     if args.log:
         return buildlog.check(args.log)
+    if args.short:
+        return shorten.check(args.short)
     if args.jsonl:
         return jsonl.check(args.jsonl)
     if args.pr_text:
@@ -105,6 +107,7 @@ def main(argv=None):
     parser.add_argument("--api", metavar="OPENAPI.json", help="compara os endereços do código com a descrição da API")
     parser.add_argument("--score", action="store_true", help="nota de 0 a 100 e o que mais tira ponto")
     parser.add_argument("--log", metavar="ARQUIVO", help="registro de um build que falhou: falhas iguais juntas e a linha a ler")
+    parser.add_argument("--short", metavar="ARQUIVO", help="encurta a saída longa de um comando (use - para receber de outro comando)")
     parser.add_argument("--jsonl", metavar="ARQUIVO", help="os cinco erros mais repetidos de um registro JSONL, com a primeira linha")
     parser.add_argument("--pr-text", nargs="?", const="main", metavar="BASE",
                         help="título e descrição do pedido a partir da mudança desde BASE (padrão: main)")
