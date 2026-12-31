@@ -115,3 +115,5 @@ A mesma conferência vale para Node com Express (`app.post`, `router.delete`...)
 - Texto do usuário misturado nas instruções do modelo (injeção de comando na IA), em Python e JavaScript.
 
 - Resposta do modelo rodada como código ou comando, usada em consulta ao banco ou mostrada como HTML.
+
+- Modelo de IA carregado de um jeito que pode rodar código escondido (`torch.load`, `joblib.load`, `trust_remote_code`).

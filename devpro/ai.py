@@ -121,3 +121,22 @@ def output_js(text):
         sink = JS_SINK.search(line)
         if sink and any(re.search(rf"\b{name}\b", sink.group(1)) for name in answers):
             yield number, "alta", OUTPUT, OUTPUT_FIX
+
+
+def load_python(text):
+    tree = _tree(text)
+    for node in ast.walk(tree) if tree else ():
+        if not isinstance(node, ast.Call):
+            continue
+        name = _name(node.func)
+        keys = {k.arg: getattr(k.value, "value", k.value) for k in node.keywords}
+        if keys.get("trust_remote_code") is True:
+            yield node.lineno, "alta", "Modelo baixado pode rodar código próprio (trust_remote_code=True)", "Tire a opção, ou fixe a versão e leia o código do modelo"
+        if name == "torch.load" and keys.get("weights_only") is not True:
+            yield node.lineno, "média", "torch.load pode rodar código escondido no arquivo do modelo", "Use weights_only=True ou o formato safetensors"
+        if name == "joblib.load":
+            yield node.lineno, "média", "joblib.load pode rodar código escondido no arquivo", "Só carregue arquivo que você mesmo gravou"
+        if name in ("np.load", "numpy.load") and keys.get("allow_pickle") is True:
+            yield node.lineno, "média", "numpy.load com allow_pickle=True pode rodar código", "Tire o allow_pickle=True"
+        if name.endswith("load_model") and keys.get("safe_mode") is False:
+            yield node.lineno, "alta", "Modelo carregado com safe_mode=False", "Tire essa opção"
