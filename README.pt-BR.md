@@ -62,7 +62,7 @@ python -m devpro C:\path\to\project --advisories
 
 Esta usa a internet: só nomes e versões das bibliotecas, nunca o código, vão para a base pública [OSV](https://osv.dev).
 
-Nomes que não existem (invenção comum de IA) e versões que não estão fixas:
+Nomes que não existem (invenção comum de IA), versões que não estão fixas e bibliotecas abandonadas (marcadas como obsoletas ou sem lançamento há dois anos):
 
 ```powershell
 python -m devpro C:\path\to\project --exists

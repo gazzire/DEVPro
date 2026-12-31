@@ -7,11 +7,12 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from devpro import deps
 from devpro.newdeps import SECTIONS
-from devpro.review import SKIP
+from devpro.review import ORDER, SKIP
 
 try:
     import tomllib
@@ -111,7 +112,7 @@ def declared(target):
 
 
 def ask(ecosystem, name):
-    """Published versions, or None when the name does not exist."""
+    """{versions, last release or None, why it was abandoned or None}; None when the name does not exist."""
     if ecosystem == "PyPI":
         url, headers = f"https://pypi.org/pypi/{urllib.parse.quote(name, safe='')}/json", {}
     else:
@@ -125,12 +126,27 @@ def ask(ecosystem, name):
         if error.code == 404:
             return None
         raise
-    return set(data.get("releases" if ecosystem == "PyPI" else "versions", {}))
+    return facts(ecosystem, data)
+
+
+def facts(ecosystem, data):
+    if ecosystem == "PyPI":
+        releases = data.get("releases", {})
+        dates = [f.get("upload_time_iso_8601") or "" for files in releases.values() for f in files]
+        inactive = any(c.endswith("7 - Inactive") for c in data.get("info", {}).get("classifiers") or [])
+        return {"versions": set(releases), "last": max(dates, default="")[:10] or None,
+                "abandoned": "marcado como inativo pelo autor" if inactive else None}
+    versions = data.get("versions", {})
+    newest = versions.get(data.get("dist-tags", {}).get("latest"), {})
+    note = " ".join(str(newest.get("deprecated") or "").split())[:120]
+    return {"versions": set(versions), "last": str(data.get("modified") or "")[:10] or None,
+            "abandoned": f"marcado como obsoleto: {note}" if note else None}
 
 
 def search(found, fetch=ask):
     """(problems, names not checked)."""
-    seen, problems, failed = {}, [], []
+    seen, problems, failed, told = {}, [], [], set()
+    old = (datetime.now(timezone.utc) - timedelta(days=730)).date().isoformat()
     for ecosystem, name, version, loose, file in found:
         key = (ecosystem, name.lower())
         if key not in seen:
@@ -139,12 +155,18 @@ def search(found, fetch=ask):
             except (OSError, ValueError):
                 seen[key] = False
                 failed.append(name)
-        versions = seen[key]
-        if versions is False:
+        info = seen[key]
+        if info is False:
             continue
-        if versions is None:
+        if info is not None and key not in told:
+            told.add(key)
+            if info["abandoned"]:
+                problems.append(("média", file, name, info["abandoned"]))
+            elif info["last"] and info["last"] < old:
+                problems.append(("baixa", file, name, f"sem lançamento desde {info['last']}"))
+        if info is None:
             problems.append(("alta", file, name, f"não existe no {ecosystem}: nome errado, inventado ou privado"))
-        elif version and version not in versions:
+        elif version and version not in info["versions"]:
             problems.append(("alta", file, name, f"a versão {version} não existe no {ecosystem}"))
         elif not version and not loose:
             problems.append(("baixa", file, name, "sem versão fixa"))
@@ -154,7 +176,7 @@ def search(found, fetch=ask):
 def check(target, fetch=ask):
     found, unreadable = declared(target)
     problems, failed = search(found, fetch)
-    problems.sort(key=lambda p: (p[0] != "alta", p[1], p[2]))
+    problems.sort(key=lambda p: (ORDER.index(p[0]), p[1], p[2]))
     out = [f"Bibliotecas declaradas: {len(found)}. Com problema: {len(problems)}"]
     out += [f"  [{severity}] {name} ({file}): {problem}" for severity, file, name, problem in problems]
     if failed:
