@@ -19,5 +19,5 @@ description: Revisar código de um projeto: regras fixas do DEVPro mais a leitur
 
 1. `python -m devpro <pasta> --risk main` no seu ramo, `--pr dono/nome#N` num pedido de projeto público, ou `--prs dono/nome` para a fila toda.
 2. Leia como engenheiro experiente: o pedido faz o que o título promete? Há teste do caso novo e do erro? Quebra quem já usava?
-3. Biblioteca nova (`--new-deps main`): confira o nome, se precisa mesmo dela, e rode `--advisories`.
+3. Biblioteca nova (`--new-deps main`): confira o nome, se precisa mesmo dela, rode `--exists` (nome que não existe, versão solta) e `--advisories`.
 4. Termine com o veredito, com arquivo e linha de cada achado e como conferir a correção. Não publique comentário sem a ordem da pessoa.
