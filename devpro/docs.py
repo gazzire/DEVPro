@@ -84,13 +84,13 @@ def commands(text):
                 yield number, part
 
 
-def exists(page, known, path):
+def exists(page, found, path):
     """A file named in a command: an absolute path belongs to the reader's computer and is not judged."""
     path = path.replace("\\", "/")
     if re.match(r"[A-Za-z]:|/|~", path):
         return True
     name = path.removeprefix("./")
-    return (page.parent / name).exists() or any(k == name or k.endswith("/" + name) for k in known)
+    return name in found or (page.parent / name).exists()
 
 
 def scripts(known, root):
@@ -114,18 +114,18 @@ def libraries(known, root):
 
 
 def command_rules(root, page, text, known):
-    npm, needed = scripts(known, root), libraries(known, root)
+    npm, needed, found = scripts(known, root), libraries(known, root), endings(known)
     for number, command in commands(text):
         missing = []
         for module, script in PYTHON.findall(command):
-            if script and not exists(page, known, script):
+            if script and not exists(page, found, script):
                 missing.append(script)
             top = module.split(".")[0]
             if module and top not in sys.stdlib_module_names and top not in TOOLS and top.lower() not in needed:
                 path = module.replace(".", "/")
-                if not exists(page, known, path + ".py") and not exists(page, known, path):
+                if not exists(page, found, path + ".py") and not exists(page, found, path):
                     missing.append("-m " + module)
-        missing += [script for script in NODE.findall(command) if not exists(page, known, script)]
+        missing += [script for script in NODE.findall(command) if not exists(page, found, script)]
         if npm is not None:
             missing += ["npm run " + name for name in NPM.findall(command) if name not in npm]
         for item in missing:
