@@ -15,7 +15,7 @@ class EnvTest(unittest.TestCase):
         (self.root / name).write_text(text, encoding="utf-8")
 
     def test_missing_names_only(self):
-        self.write("a.py", 'import os\nos.environ["DB_URL"]\nos.getenv("API_KEY")\nos.environ.get("HOME")\n')
+        self.write("a.py", 'import os\nos.environ["DB_URL"]\nos.getenv("API_KEY")\nos.environ.get("HOME")\nos.getenv("GITHUB_TOKEN")\n')
         self.write("b.js", "process.env.PORT; import.meta.env.VITE_URL; import.meta.env.DEV\n")
         self.write(".env.example", "DB_URL=\n# PORT=3000\n")
         self.write(".env", "OTHER=secret-value\n")

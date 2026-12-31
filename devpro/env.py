@@ -16,6 +16,8 @@ READS = [re.compile(pattern) for pattern in (
 SYSTEM = {"PATH", "HOME", "USER", "USERNAME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES",
           "TEMP", "TMP", "TMPDIR", "SHELL", "LANG", "TERM", "PWD", "OS", "COMSPEC", "SYSTEMROOT", "WINDIR", "COMPUTERNAME",
           "NODE_ENV", "CI", "PYTHONPATH", "GITHUB_ACTIONS", "GITHUB_OUTPUT", "GITHUB_ENV", "GITHUB_WORKSPACE"}
+# given by the service that runs the program
+PLATFORM = ("GITHUB_", "RUNNER_", "RENDER_")
 DECLARED = re.compile(r"(?m)^\s*#?\s*(?:export\s+)?" + NAME + r"\s*=")
 
 
@@ -23,6 +25,9 @@ def used(base):
     """{variable: (file, line) of the first read}."""
     found, paths = {}, {}
     for folder, names, filenames in os.walk(base):
+        if any(n.endswith(".dist-info") for n in names):  # libraries of others, copied in
+            names[:] = []
+            continue
         names[:] = sorted(n for n in names if n not in review.SKIP and n not in ("tests", "test"))
         for filename in sorted(filenames):
             path = Path(folder) / filename
@@ -37,7 +42,7 @@ def used(base):
                 continue
             for pattern in READS:
                 for variable in pattern.findall(line):
-                    if variable not in SYSTEM:
+                    if variable not in SYSTEM and not variable.startswith(PLATFORM):
                         found.setdefault(variable, (name, number))
     return found
 
