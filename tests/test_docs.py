@@ -56,6 +56,11 @@ class Files(unittest.TestCase):
                 "```one line``` of text\n[c](gone.md)\n")
         self.assertEqual(problems({"README.md": page}), ["Link quebrado: gone.md"])
 
+    def test_program_too_big_to_read(self):
+        big = 'p.add_argument("--big")\n' + "#" * docs.review.LIMIT
+        found = problems({"README.md": "`python run.py --slow`\n", "run.py": "", "big.py": big})
+        self.assertEqual(found, [])
+
     def test_options(self):
         code = 'p.add_argument("--fast")\np.add_argument("--quiet")\np.add_argument("--x", help=argparse.SUPPRESS)\n'
         found = problems({"README.md": "`python run.py --fast --slow`\n```\npython run.py && git log --oneline\npython -m pip install --upgrade x\n```\n",
