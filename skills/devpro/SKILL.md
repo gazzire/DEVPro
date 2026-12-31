@@ -46,3 +46,12 @@ A revisão aponta laço sem fim e retorno faltando. Leia o código antes de afir
 ## Endereços
 
 `python -m devpro <pasta> --routes`: lista os endereços e os sem login. Confira no código antes de afirmar que está aberto.
+
+## Corrigir um erro
+
+Uma correção só vale com prova nos dois lados:
+
+1. Escreva o teste do erro e rode **antes** de mexer: ele precisa falhar, e pelo motivo do erro.
+2. Faça a menor correção e rode de novo: o mesmo teste passa, e os outros continuam passando.
+3. Já corrigiu sem teste? Guarde a mudança (`git stash`), rode o teste no código antigo, veja falhar e traga de volta (`git stash pop`).
+4. Se o teste passa no código antigo, ele não prova nada: refaça antes de dizer "corrigido".
