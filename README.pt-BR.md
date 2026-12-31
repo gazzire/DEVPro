@@ -96,6 +96,12 @@ pip install .
 claude mcp add devpro -- devpro-mcp
 ```
 
+Para o servidor usar uma cópia fixa, que não muda quando o ramo muda (rode de novo após atualizar; ele mostra o comando para ligar):
+
+```powershell
+python -m devpro.install
+```
+
 As regras não acham erro de lógica: a [skill](skills/devpro/SKILL.md) faz o assistente ler o código também.
 
 ## Conferir a documentação
