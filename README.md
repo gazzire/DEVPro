@@ -298,3 +298,6 @@ Reads the git history and warns when a file that usually changes with the ones y
 ## Tests that cannot fail
 
 The review points out a Python test that checks nothing, or checks something that is always true.
+
+
+`--translations` also reads Flutter `.arb` files and points out empty texts.

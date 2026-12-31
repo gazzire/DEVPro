@@ -22,6 +22,8 @@ def _pair(base_name, base, other_name, other):
     for key, text in base.items():
         if key not in other:
             yield "média", other_name, f"Falta o texto '{key}' (existe em {base_name})", "Traduza e acrescente"
+        elif text.strip() and not other[key].strip():
+            yield "média", other_name, f"Texto vazio em '{key}'", "Traduza ou apague a chave"
         elif _holders(text) != _holders(other[key]):
             yield ("alta", other_name, f"'{key}': os códigos não batem ({', '.join(_holders(text)) or 'nenhum'} x "
                    f"{', '.join(_holders(other[key])) or 'nenhum'})", "Use os mesmos códigos do original")
@@ -71,7 +73,7 @@ def check(target):
     root = Path(target)
     if not root.is_dir():
         raise ValueError("to check translations, give the project folder")
-    android, locales, readmes, tables = {}, {}, {}, []
+    android, locales, readmes, tables, arb = {}, {}, {}, [], {}
     findings, read, left = [], 0, []
 
     def add(items):
@@ -94,6 +96,10 @@ def check(target):
                 elif lower.endswith(".json") and CODE.match(here.name) and here.parent.name.lower() in FOLDERS:
                     key = (here.parent, filename)
                     locales.setdefault(key, {})[here.name] = (name, _flat(json.loads(path.read_text("utf-8-sig"))))
+                elif lower.endswith(".arb") and (found := re.match(r"(.*?)(?:^|_)([a-z]{2}(?:_[A-Za-z]{2})?)\.arb$", filename)):
+                    texts = json.loads(path.read_text("utf-8-sig"))  # keys starting with @ are notes
+                    arb.setdefault((here, found[1]), {})[found[2]] = (
+                        name, _flat({k: v for k, v in texts.items() if not k.startswith("@")}))
                 elif re.match(r"(?i)readme(\.[a-z]{2}(-[a-z]{2})?)?\.md$", filename):
                     readmes.setdefault(here, {})[lower] = (name, path.read_text("utf-8-sig"))
                 elif lower.endswith(".py"):
@@ -109,7 +115,7 @@ def check(target):
                                      "Corrija o erro de escrita"))
             except OSError:
                 left.append(f"{name} (não deu para ler)")
-    for group, base_key in [(g, "values") for g in android.values()] + [(g, "en") for g in locales.values()]:
+    for group, base_key in [(g, "values") for g in android.values()] + [(g, "en") for g in [*locales.values(), *arb.values()]]:
         first = base_key if base_key in group else sorted(group)[0]
         for key, (name, texts) in sorted(group.items()):
             if key != first and (base_key == "en" or re.match(r"values-[a-z]{2}(-r[A-Z]{2})?$", key)):

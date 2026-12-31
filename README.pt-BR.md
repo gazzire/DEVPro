@@ -298,3 +298,6 @@ Lê o histórico do git e avisa quando ficou de fora um arquivo que costuma muda
 ## Testes que nunca falham
 
 A revisão aponta teste em Python sem conferência, ou conferindo algo que é sempre verdadeiro.
+
+
+O `--translations` também lê arquivos `.arb` do Flutter e aponta textos vazios.
