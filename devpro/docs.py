@@ -3,6 +3,7 @@ import ast
 import json
 import os
 import re
+import subprocess
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -36,6 +37,7 @@ def tree(root):
     return found
 
 
+@lru_cache(maxsize=1)
 def endings(known):
     """Every name a page may use for a file: the whole path or any of its endings."""
     found = set()
@@ -53,6 +55,8 @@ def link_rules(root, page, text, known):
             path = unquote(target.split("#")[0].split("?")[0])
             if not path or ":" in path:
                 continue
+            if path.startswith("/") and not (root / path.strip("/").split("/")[0]).exists():
+                continue  # an address of another computer, not of the project
             goal = os.path.normpath(root / path.lstrip("/") if path.startswith("/") else page.parent / path)
             # a link that leaves the project (../../issues) belongs to the site that shows it
             if os.path.commonpath([goal, os.path.abspath(root)]) == os.path.abspath(root) and not os.path.exists(goal):
@@ -206,6 +210,18 @@ def pages(root):
                 yield path
 
 
+def ignored(root, pages):
+    """Pages git ignores: copies of other people's programs, generated files."""
+    if not pages or not (root / ".git").exists():
+        return set()
+    command = ["git", "-C", str(root), "-c", "core.fsmonitor=false", "check-ignore", "-z", "--stdin"]
+    try:
+        done = subprocess.run(command, input="\0".join(pages), capture_output=True, encoding="utf-8", errors="replace", timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return set()
+    return set(done.stdout.split("\0"))
+
+
 def check(target):
     """(findings, pages read, pages left out), in the same shape as review.review."""
     root = Path(target).absolute()
@@ -214,9 +230,13 @@ def check(target):
     base = root.parent if root.is_file() else root
     known = frozenset(tree(base))
     programs.cache_clear()
+    endings.cache_clear()
     findings, read, left, texts = [], 0, [], []
-    for page in pages(root):
-        name = page.relative_to(base).as_posix()
+    found = {page.relative_to(base).as_posix(): page for page in pages(root)}
+    skipped = ignored(base, list(found))
+    for name, page in found.items():
+        if name in skipped:
+            continue
         try:
             if page.stat().st_size > review.LIMIT:
                 left.append(f"{name} (grande demais)")
