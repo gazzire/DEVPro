@@ -18,7 +18,7 @@ def sources(base):
         if any(n.endswith(".dist-info") for n in names):  # libraries of others, copied in
             names[:] = []
             continue
-        names[:] = sorted(n for n in names if n not in review.SKIP and not COPIES.search(n))
+        names[:] = sorted(n for n in names if n not in review.SKIP and not n.startswith(".") and not COPIES.search(n))
         for filename in sorted(filenames):
             path = Path(folder) / filename
             if path.suffix.lower() in CODE and not path.is_symlink() and not COPIES.search(filename):
