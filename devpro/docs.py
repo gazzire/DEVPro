@@ -4,6 +4,7 @@ import json
 import os
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -137,6 +138,7 @@ OPTION = re.compile(r"(?<![\w-])--[A-Za-z][\w-]*")
 QUOTED = re.compile(r"""["'`](--[A-Za-z][\w-]*)""")
 
 
+@lru_cache(maxsize=1)
 def programs(known, root):
     """({option written in the code}, {option declared with argparse: (file, line)})."""
     written, declared = {"--help", "--version"}, {}
@@ -160,21 +162,22 @@ def programs(known, root):
     return written, declared
 
 
-def local(page, known, part):
+def local(page, found, part):
     """True when this piece of a command runs a program of the project."""
     for module, script in PYTHON.findall(part):
         path = script or module.replace(".", "/")
-        if exists(page, known, path) if script else exists(page, known, path + ".py") or exists(page, known, path):
+        if exists(page, found, path) if script else exists(page, found, path + ".py") or exists(page, found, path):
             return True
-    return any(exists(page, known, script) for script in NODE.findall(part))
+    return any(exists(page, found, script) for script in NODE.findall(part))
 
 
 def option_rules(root, page, text, known):
     written, _ = programs(known, root)
+    found = endings(known)
     for number, command in commands(text):
         for part in re.split(r"&&|\|\||[;|]", command):
             start = PYTHON.search(part) or NODE.search(part)
-            if start and local(page, known, part):
+            if start and local(page, found, part):
                 for option in OPTION.findall(part[start.end():]):
                     if option not in written:
                         yield number, "média", f"Opção citada que o programa não aceita: {option}", "Corrija o exemplo"
@@ -209,7 +212,8 @@ def check(target):
     if not root.exists():
         raise ValueError(f"not found: {target}")
     base = root.parent if root.is_file() else root
-    known = tree(base)
+    known = frozenset(tree(base))
+    programs.cache_clear()
     findings, read, left, texts = [], 0, [], []
     for page in pages(root):
         name = page.relative_to(base).as_posix()
