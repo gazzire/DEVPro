@@ -2,14 +2,14 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, endpoints, env, exists, export, hook, jsonl, leftovers, newdeps, pins, pr, prtext, public, review, risk, score, testruns, translations, versions
+from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, endpoints, env, exists, export, hook, jsonl, leftovers, newdeps, pairs, pins, pr, prtext, public, review, risk, score, testruns, translations, versions
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.exists or args.versions or args.env or args.routes or args.pr_text or args.jsonl or args.log or args.score):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.pairs or args.exists or args.versions or args.env or args.routes or args.pr_text or args.jsonl or args.log or args.score):
         raise ValueError("--format vale para a revisão, --agents, --docs, --leftovers, --big e --translations")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
@@ -41,6 +41,8 @@ def _report(args):
         return newdeps.to_text(newdeps.compare(args.target, args.new_deps))
     if args.risk:
         return risk.to_text(*risk.assess(args.target, args.risk))
+    if args.pairs:
+        return pairs.check(args.target, args.pairs)
     if args.exists:
         return exists.check(args.target)
     if args.versions:
@@ -70,6 +72,8 @@ def main(argv=None):
     parser.add_argument("--deps", action="store_true", help="lista as bibliotecas e versões do projeto")
     parser.add_argument("--advisories", action="store_true",
                         help="procura falhas conhecidas nas bibliotecas (envia só nomes e versões para osv.dev)")
+    parser.add_argument("--pairs", nargs="?", const="HEAD", metavar="BASE",
+                        help="arquivos que costumam mudar juntos e ficaram de fora da mudança desde BASE")
     parser.add_argument("--exists", action="store_true",
                         help="confere no PyPI/npm se cada biblioteca existe e tem versão fixa (envia só os nomes)")
     parser.add_argument("--versions", action="store_true",

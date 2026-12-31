@@ -286,3 +286,11 @@ python -m devpro C:\path\to\project --routes
 ## Code of MCP servers
 
 `--agents` also reads the code of MCP servers (Python, JavaScript, TypeScript) and warns when a tool argument goes straight to a file, an address or a command, or the server listens on `0.0.0.0`.
+
+## Files that change together
+
+```
+python -m devpro C:\path\to\project --pairs main
+```
+
+Reads the git history and warns when a file that usually changes with the ones you touched was left out. With no change, it lists the strongest pairs.
