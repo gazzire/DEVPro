@@ -175,3 +175,11 @@ python -m devpro --pr dono/nome#12
 ```
 
 Baixa uma cópia de um projeto público, revisa só o que o pedido traz e diz o risco. Nada é rodado e nada é publicado.
+
+## Revisar todos os pedidos abertos
+
+```powershell
+python -m devpro --prs dono/nome --out relatorio.md
+```
+
+Um relatório só, do mais arriscado ao menos, com até 20 pedidos abertos de um projeto público. Sem token, nada é publicado.

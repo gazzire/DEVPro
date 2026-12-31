@@ -175,3 +175,11 @@ python -m devpro --pr owner/name#12
 ```
 
 Downloads a copy of a public project, reviews only what the pull request brings and gives the risk. Nothing is run and nothing is posted.
+
+## Review every open pull request
+
+```powershell
+python -m devpro --prs owner/name --out report.md
+```
+
+One report, riskiest first, for up to 20 open pull requests of a public project. No token, nothing posted.

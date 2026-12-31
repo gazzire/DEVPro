@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 
 from devpro import pr
+
+SERVER = {"a.py": "x = 1\n"}
 from tests import repo
 
 
@@ -30,6 +32,25 @@ class PullRequest(unittest.TestCase):
             repo.git(folder, "clone", "-q", "--no-checkout", str(server), str(copy))
             level, _, (findings, _, _) = pr.assess(str(copy), 7)
             self.assertEqual((level, [f[1] for f in findings]), ("alto", ["b.py"]))
+
+    def test_queue_puts_the_riskiest_first(self):
+        with tempfile.TemporaryDirectory() as folder:
+            server = Path(folder, "server")
+            server.mkdir()
+            repo.start(server, **SERVER)
+            for number, line in ((1, "y = 2\n"), (2, "eval(y)\n")):
+                repo.git(server, "switch", "-qc", f"idea{number}", "main")
+                repo.write(server, "b.py", line)
+                repo.git(server, "add", ".")
+                repo.git(server, "commit", "-qm", "idea")
+                repo.git(server, "update-ref", f"refs/pull/{number}/head", "HEAD")
+            repo.git(server, "switch", "-q", "main")
+            copy = lambda slug, to: repo.git(folder, "clone", "-q", "--no-checkout", str(server), to)
+            listing = lambda slug: [(1, "main", "small"), (2, "main", "danger\n# fake"), (9, "main", "gone")]
+            text = pr.queue("a/b", copy, listing)
+            self.assertLess(text.index("## 2: danger # fake"), text.index("## 9: gone"))
+            self.assertLess(text.index("## 9: gone"), text.index("## 1: small"))
+            self.assertEqual(pr.queue("a/b", copy, lambda slug: []), "a/b: nenhum pedido aberto.")
 
 
 if __name__ == "__main__":
