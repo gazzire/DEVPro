@@ -1,6 +1,5 @@
 """Review of source code by fixed rules. Nothing is run and no source text is copied into the result."""
 import ast
-import json
 import os
 import re
 import subprocess
@@ -32,6 +31,8 @@ WEB_RULES = [
     (re.compile(r"(?<![.\w])eval\s*\(|\bnew Function\s*\("), "alta", "Texto rodado como código", "Use JSON.parse ou uma lista de opções permitidas"),
     (re.compile(r"""(?i)["'`]\s*(?:select\s.+\sfrom|insert\s+into|update\s+\w+\s+set|delete\s+from)\b[^"'`]*(?:\$\{|["'`]\s*\+)"""), "alta",
      "Consulta ao banco montada juntando texto (injeção de SQL)", "Use parâmetros: query(sql, [valor])"),
+    (re.compile(r"\b(?:fetch|axios(?:\.(?:get|post|put|delete))?)\s*\(\s*(?:`\$\{)?req\.(?:query|body|params)\b"), "alta",
+     "Endereço vindo de quem usa o site é aberto pelo servidor (acesso à rede interna, SSRF)", "Só aceite endereços de uma lista permitida"),
     (re.compile(r"rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED"), "alta",
      "Conferência do certificado desligada", "Tire essa opção"),
     (re.compile(r"^\s*debugger\s*;?\s*$"), "baixa", "Ponto de parada esquecido (debugger)", "Apague a linha"),
@@ -80,6 +81,10 @@ def _call(node):
         yield "média", "pickle pode executar código escondido no arquivo", "Para dados de fora, use json"
     if name == "yaml.load" and "Loader" not in keys and len(node.args) < 2:
         yield "média", "yaml.load sem Loader", "Use yaml.safe_load"
+    if re.fullmatch(r"(requests|httpx)\.(get|post|put|patch|delete|head)|(urllib\.request\.)?urlopen", name) and first is not None \
+            and any(_name(n).startswith(("request.args", "request.form", "request.GET", "request.POST", "request.query_params"))
+                    for n in ast.walk(first) if isinstance(n, ast.Attribute)):
+        yield "alta", "Endereço vindo de quem usa o site é aberto pelo servidor (acesso à rede interna, SSRF)", "Só aceite endereços de uma lista permitida"
     if "verify" in keys and value("verify") is False:
         yield "alta", "Conferência do certificado desligada (verify=False)", "Tire o verify=False"
 
@@ -202,12 +207,6 @@ def review(target, base=None):
                      if only is None or only[name] is None or line in only[name]]
     findings.sort(key=lambda f: (ORDER.index(f[0]), f[1], f[2]))
     return findings, read, left
-
-
-def to_json(findings, read, left):
-    keys = ("severity", "file", "line", "problem", "fix")
-    return json.dumps({"read": read, "findings": [dict(zip(keys, f)) for f in findings], "left_out": left},
-                      ensure_ascii=False, indent=2)
 
 
 def to_text(findings, read, left):
