@@ -2,6 +2,8 @@
 import ast
 import re
 
+from devpro.parsed import parse
+
 FOUND = ("média", "Consulta ao banco repetida dentro de laço",
          "Busque todos de uma vez antes do laço (IN, JOIN) e use o resultado dentro dele")
 SELECT = re.compile(r"(?i)^\s*(select|with)\b")
@@ -26,12 +28,10 @@ def _query(call):
 
 
 def python_rules(text):
-    try:
-        tree = ast.parse(text)
-    except SyntaxError:
+    if "execute" not in text and "objects" not in text:
         return
     lines = set()
-    for loop in ast.walk(tree):
+    for loop in parse(text)[1]:
         if isinstance(loop, (ast.For, ast.AsyncFor, ast.While)):
             inside = loop.body
         elif isinstance(loop, (ast.ListComp, ast.SetComp, ast.GeneratorExp)):
