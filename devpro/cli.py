@@ -7,7 +7,7 @@ from . import __version__, advisories, agents, deps, docs, draft, pins, public, 
 
 def _report(args):
     if args.json:
-        if args.github or args.draft or args.advisories or args.deps:
+        if args.github or args.draft or args.advisories or args.deps or args.agents or args.pin:
             raise ValueError("--json vale para a revisão e para --docs")
         result = docs.check(args.target) if args.docs else review.review(args.target, args.changes)
         return review.to_json(*result)
