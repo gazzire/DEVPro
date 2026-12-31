@@ -27,6 +27,10 @@ class Endless(unittest.TestCase):
 
 
 class Missing(unittest.TestCase):
+    def test_return_of_an_inner_function_is_not_counted(self):
+        self.assertEqual(lines("def f(x):\n    def g():\n        return x\n    print(g())\n"), [])
+        self.assertEqual(lines("class A:\n    def f(self):\n        def g():\n            return 1\n        g()\n"), [])
+
     def test_found(self):
         found = list(logic.python_rules("def f(x) -> int:\n    if x:\n        return 1\n"))
         self.assertEqual([(f[0], f[1]) for f in found], [(1, "média")])

@@ -17,7 +17,8 @@ def _inside(statements):
     while pending:
         node = pending.pop()
         yield node
-        pending += [child for child in ast.iter_child_nodes(node) if not isinstance(child, SCOPES)]
+        if not isinstance(node, SCOPES):
+            pending += ast.iter_child_nodes(node)
 
 
 def _ends(call):
