@@ -100,3 +100,7 @@ The same check works in Node with Express (`app.post`, `router.delete`...).
 - Model answer run as code or command, used in a database query or shown as HTML.
 
 - AI model loaded in a way that can run hidden code (`torch.load`, `joblib.load`, `trust_remote_code`).
+
+## Slow queries
+
+Warns about a database query repeated inside a loop (Python and JavaScript).

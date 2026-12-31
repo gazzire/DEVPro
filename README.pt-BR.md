@@ -100,3 +100,7 @@ A mesma conferência vale para Node com Express (`app.post`, `router.delete`...)
 - Resposta do modelo rodada como código ou comando, usada em consulta ao banco ou mostrada como HTML.
 
 - Modelo de IA carregado de um jeito que pode rodar código escondido (`torch.load`, `joblib.load`, `trust_remote_code`).
+
+## Consultas lentas
+
+Avisa consulta ao banco repetida dentro de laço (Python e JavaScript).
