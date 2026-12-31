@@ -26,3 +26,9 @@ class Files(unittest.TestCase):
                           "src/new.py": ""})
         self.assertEqual(found, ["Arquivo ou pasta citado que não existe: src/old.py",
                                  "Arquivo ou pasta citado que não existe: old-folder/"])
+
+    def test_commands(self):
+        found = problems({"README.md": "```\npython -m app\npython -m old\npython -m pip install x\npython run.py --x\npython gone.py\n"
+                                       "node tool.mjs\nnode gone.mjs\nnpm run test\nnpm run deploy\npython C:\\\\x\\\\y.py\n```\n",
+                          "app/__main__.py": "", "run.py": "", "tool.mjs": "", "package.json": '{"scripts": {"test": "x"}}'})
+        self.assertEqual([f.split(": ", 1)[1] for f in found], ["-m old", "gone.py", "gone.mjs", "npm run deploy"])

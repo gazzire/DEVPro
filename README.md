@@ -88,4 +88,4 @@ Rules do not find logic mistakes: the [skill](skills/devpro/SKILL.md) has the as
 python -m devpro C:\path\to\project --docs
 ```
 
-Compares the `.md` files with the project: broken links and files or folders that no longer exist. Internet links are not opened. The report is in Portuguese.
+Compares the `.md` files with the project: broken links and files or folders that no longer exist, and commands (`python`, `node`, `npm run`) that point to nothing. Internet links are not opened. The report is in Portuguese.
