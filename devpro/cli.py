@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, deps, docs, draft, export, pins, public, review, testruns
+from . import __version__, advisories, agents, api, deps, docs, draft, export, pins, public, review, testruns
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
