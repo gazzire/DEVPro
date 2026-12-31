@@ -81,3 +81,11 @@ claude mcp add devpro -- devpro-mcp
 ```
 
 As regras não acham erro de lógica: a [skill](skills/devpro/SKILL.md) faz o assistente ler o código também.
+
+## Conferir a documentação
+
+```powershell
+python -m devpro C:\path\to\project --docs
+```
+
+Compara os arquivos `.md` com o projeto: links quebrados e arquivos ou pastas que não existem mais. Links da internet não são abertos.
