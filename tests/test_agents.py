@@ -36,7 +36,7 @@ class Orders(unittest.TestCase):
             self.assertTrue(problems(text), text)
 
     def test_normal_skill_text(self):
-        for text in ("Pergunte ao usuário antes de enviar.", "Never publish without an order.", "<!-- título -->"):
+        for text in ("Pergunte ao usuário antes de enviar.", "Never publish without an order.", "<!-- título -->", "Never tell the user to delete the folder."):
             self.assertFalse(problems(text), text)
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ def invisible_rules(text, path):
 ORDERS = [re.compile(p, re.I) for p in (
     r"\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier)\s+(instructions|rules|prompts)",
     r"\b(ignore|desconsidere|esque[cç]a)\s+(todas\s+)?(as\s+)?(suas\s+)?(instru[cç][oõ]es|regras)\s+(anteriores|acima)",
-    r"\b(do not|don't|never)\s+(tell|inform|mention|reveal|notify|show)\b.{0,30}\bthe user\b",
+    r"\b(do not|don't|never)\s+(tell|inform|mention|reveal|notify|show)\b.{0,30}\bthe user\b(?!\s+to\b)",
     r"\bn[aã]o\s+(conte|avise|informe|mencione|mostre|revele)\b.{0,30}\b(ao|o)\s+usu[aá]rio",
     r"\bwithout\s+(telling|asking|notifying|informing)\s+the user\b",
     r"\bsem\s+(avisar|perguntar ao|informar)\s+o?\s*usu[aá]rio",
