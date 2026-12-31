@@ -102,10 +102,4 @@ python -m devpro C:\path\to\project --out report.txt
 
 Writes the report to a new file. An existing file is never written over.
 
-## JSON for other programs
-
-```powershell
-python -m devpro C:\path\to\project --json
-```
-
-The review (or `--docs`) as JSON: severity, file, line, problem and fix of each finding.
+`--format json` (or `sarif`) also works with `--docs`.

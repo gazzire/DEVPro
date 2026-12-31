@@ -102,10 +102,4 @@ python -m devpro C:\path\to\project --out relatorio.txt
 
 Grava o relatório em um arquivo novo. Arquivo que já existe nunca é sobrescrito.
 
-## JSON para outros programas
-
-```powershell
-python -m devpro C:\path\to\project --json
-```
-
-A revisão (ou o `--docs`) em JSON: gravidade, arquivo, linha, problema e correção de cada apontamento.
+`--format json` (ou `sarif`) também vale com `--docs`.

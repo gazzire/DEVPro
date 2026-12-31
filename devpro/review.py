@@ -1,6 +1,5 @@
 """Review of source code by fixed rules. Nothing is run and no source text is copied into the result."""
 import ast
-import json
 import os
 import re
 import subprocess
@@ -201,12 +200,6 @@ def review(target, base=None):
                      if only is None or only[name] is None or line in only[name]]
     findings.sort(key=lambda f: (ORDER.index(f[0]), f[1], f[2]))
     return findings, read, left
-
-
-def to_json(findings, read, left):
-    keys = ("severity", "file", "line", "problem", "fix")
-    return json.dumps({"read": read, "findings": [dict(zip(keys, f)) for f in findings], "left_out": left},
-                      ensure_ascii=False, indent=2)
 
 
 def to_text(findings, read, left):
