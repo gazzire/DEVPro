@@ -38,6 +38,10 @@ Uma ferramenta pode mudar depois que você confiou nela. Guarde como está agora
 python -m devpro C:\caminho\da\skill --pin
 ```
 
+## JSON e SARIF
+
+`--format json` ou `--format sarif` entrega os mesmos apontamentos para outras ferramentas.
+
 ## Bibliotecas
 
 ```powershell
