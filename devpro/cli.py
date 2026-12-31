@@ -2,14 +2,14 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, deps, docs, draft, exists, export, hook, leftovers, newdeps, pins, pr, public, review, risk, testruns
+from . import __version__, advisories, agents, api, deps, docs, draft, exists, export, hook, leftovers, newdeps, pins, pr, public, review, risk, testruns, versions
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.exists):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.exists or args.versions):
         raise ValueError("--format vale para a revisão, --agents, --docs e --leftovers")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
@@ -39,6 +39,8 @@ def _report(args):
         return risk.to_text(*risk.assess(args.target, args.risk))
     if args.exists:
         return exists.check(args.target)
+    if args.versions:
+        return versions.check(args.target)
     if args.deps:
         return deps.to_text(*deps.packages(args.target))
     return SHAPES.get(args.format, review.to_text)(*review.review(args.target, args.changes))
@@ -54,6 +56,8 @@ def main(argv=None):
                         help="procura falhas conhecidas nas bibliotecas (envia só nomes e versões para osv.dev)")
     parser.add_argument("--exists", action="store_true",
                         help="confere no PyPI/npm se cada biblioteca existe e tem versão fixa (envia só os nomes)")
+    parser.add_argument("--versions", action="store_true",
+                        help="compara o número da versão no CHANGELOG, nos arquivos do pacote e no README")
     parser.add_argument("--draft", metavar="ARQUIVO:LINHA", help="rascunho de denúncia particular de um apontamento")
     parser.add_argument("--github", metavar="DONO/NOME", help="baixa uma cópia de um projeto público e revisa")
     parser.add_argument("--docs", action="store_true", help="confere os arquivos .md contra o projeto")

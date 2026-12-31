@@ -110,6 +110,14 @@ python -m devpro C:\path\to\project --leftovers
 
 Pendências anotadas (`TODO`, `FIXME`), endereços de exemplo (`example.com`), texto de enchimento e espaços que ficaram por preencher. Pastas de teste e de exemplo não são conferidas.
 
+## A mesma versão em todo lugar
+
+```powershell
+python -m devpro C:\path\to\project --versions
+```
+
+Compara a versão no CHANGELOG, no `pyproject.toml`, no `package.json`, no `__version__` e na linha de versão do README.
+
 ## Salvar o relatório
 
 ```powershell
