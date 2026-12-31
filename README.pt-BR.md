@@ -38,6 +38,10 @@ Uma ferramenta pode mudar depois que você confiou nela. Guarde como está agora
 python -m devpro C:\caminho\da\skill --pin
 ```
 
+## JSON e SARIF
+
+`--format json` ou `--format sarif` entrega os mesmos apontamentos para outras ferramentas.
+
 ## Bibliotecas
 
 ```powershell
@@ -97,6 +101,8 @@ python -m devpro C:\path\to\project --out relatorio.txt
 ```
 
 Grava o relatório em um arquivo novo. Arquivo que já existe nunca é sobrescrito.
+
+`--format json` (ou `sarif`) também vale com `--docs`.
 
 ## JSON para outros programas
 
