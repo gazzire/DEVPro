@@ -104,3 +104,11 @@ The same check works in Node with Express (`app.post`, `router.delete`...).
 ## Slow queries
 
 Warns about a database query repeated inside a loop (Python and JavaScript).
+
+## Compare test runs
+
+```powershell
+python -m devpro --compare-tests before.xml after.xml
+```
+
+Reads two JUnit XML reports (`pytest --junitxml=after.xml`) and lists new failures, newly skipped, missing and fixed cases. No test is run.

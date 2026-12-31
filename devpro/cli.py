@@ -2,15 +2,17 @@
 import argparse
 import sys
 
-from . import __version__, advisories, deps, docs, draft, public, review
+from . import __version__, advisories, deps, docs, draft, public, review, testruns
 
 
 def _report(args):
     if args.json:
-        if args.github or args.draft or args.advisories or args.deps:
+        if args.github or args.draft or args.advisories or args.deps or args.compare_tests:
             raise ValueError("--json vale para a revisão e para --docs")
         result = docs.check(args.target) if args.docs else review.review(args.target, args.changes)
         return review.to_json(*result)
+    if args.compare_tests:
+        return testruns.compare(*args.compare_tests)
     if args.github:
         return public.look(args.github)
     if args.draft:
@@ -37,6 +39,7 @@ def main(argv=None):
     parser.add_argument("--docs", action="store_true", help="confere os arquivos .md contra o projeto")
     parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
     parser.add_argument("--json", action="store_true", help="relatório em JSON (revisão e --docs)")
+    parser.add_argument("--compare-tests", nargs=2, metavar=("ANTES", "AGORA"), help="compara dois relatórios de teste (JUnit XML)")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
