@@ -227,3 +227,11 @@ python -m devpro --prs owner/name --out report.md
 ```
 
 One report, riskiest first, for up to 20 open pull requests of a public project. No token, nothing posted.
+
+## Score
+
+A grade from 0 to 100 and the five problems that take most points. It only counts what the fixed rules find.
+
+```
+python -m devpro C:\path\to\project --score
+```

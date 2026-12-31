@@ -227,3 +227,11 @@ python -m devpro --prs dono/nome --out relatorio.md
 ```
 
 Um relatório só, do mais arriscado ao menos, com até 20 pedidos abertos de um projeto público. Sem token, nada é publicado.
+
+## Nota
+
+Uma nota de 0 a 100 e os cinco problemas que mais tiram ponto. Só conta o que as regras fixas acham.
+
+```
+python -m devpro C:\path\to\project --score
+```

@@ -22,3 +22,7 @@ description: Revisar código de um projeto (Python, sites, PHP, PowerShell, Java
 2. Leia como engenheiro experiente: o pedido faz o que o título promete? Há teste do caso novo e do erro? Quebra quem já usava?
 3. Biblioteca nova (`--new-deps main`): confira o nome, se precisa mesmo dela, rode `--exists` (nome que não existe, versão solta) e `--advisories`.
 4. Termine com o veredito, com arquivo e linha de cada achado e como conferir a correção. Não publique comentário sem a ordem da pessoa.
+
+## Nota
+
+`python -m devpro <pasta> --score`: nota de 0 a 100. Diga que 100 não quer dizer sem erro.
