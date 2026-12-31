@@ -61,6 +61,17 @@ class Attacks(Actions):
         own = workflow("", on="on: pull_request").replace("ubuntu-latest", "self-hosted")
         self.check("self-hosted", [own], [own.replace("on: pull_request", "on: push")])
 
+class Reliability(Actions):
+    def test_time_limit(self):
+        missing = workflow("").replace("    timeout-minutes: 10\n", "")
+        reused = "on: [push]\npermissions: {}\njobs:\n  call:\n    uses: ./.github/workflows/a.yml\n"
+        self.check("limite de tempo", [missing], [workflow(""), reused])
+
+    def test_old_commands(self):
+        self.check("aposentado", [step('run: echo "::set-output name=a::1"')],
+                   [step('run: echo "a=1" >> "$GITHUB_OUTPUT"')])
+        self.check("religados", [workflow("    env:\n      ACTIONS_ALLOW_UNSECURE_COMMANDS: true\n")], [workflow("")])
+
 
 if __name__ == "__main__":
     unittest.main()
