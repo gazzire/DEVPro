@@ -32,6 +32,12 @@ Audits what an assistant obeys or runs. It flags:
 - commands that download and run, hidden commands, mass deletion, reading of stored keys and addresses used to take data out.
 - risky MCP settings: started through a shell, package with no fixed version, plain http, tools that run without asking.
 
+A tool can change after you trusted it. Remember it as it is now, and `--agents` lists what changed:
+
+```powershell
+python -m devpro C:\path\to\skill --pin
+```
+
 ## Libraries
 
 ```powershell

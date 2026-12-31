@@ -157,3 +157,8 @@ def audit(target):
         findings += [(severity, name, line, problem, fix) for line, severity, problem, fix in found]
     findings.sort(key=lambda f: (review.ORDER.index(f[0]), f[1], f[2]))
     return findings, read, left
+
+
+def report(target):
+    from devpro import pins  # pins reads the file list from this module
+    return review.to_text(*audit(target)) + pins.changes(target)

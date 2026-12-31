@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, deps, draft, public, review
+from . import __version__, advisories, agents, deps, draft, pins, public, review
 
 
 def main(argv=None):
@@ -17,6 +17,8 @@ def main(argv=None):
     parser.add_argument("--github", metavar="DONO/NOME", help="baixa uma cópia de um projeto público e revisa")
     parser.add_argument("--agents", action="store_true",
                         help="audita skills, configurações MCP e scripts de um assistente")
+    parser.add_argument("--pin", action="store_true",
+                        help="guarda como os arquivos estão, para o --agents avisar o que mudar")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
@@ -24,8 +26,10 @@ def main(argv=None):
     try:
         if args.github:
             print(public.look(args.github))
+        elif args.pin:
+            print(pins.pin(args.target))
         elif args.agents:
-            print(review.to_text(*agents.audit(args.target)))
+            print(agents.report(args.target))
         elif args.draft:
             print(draft.draft(args.target, args.draft))
         elif args.advisories:

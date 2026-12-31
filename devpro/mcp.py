@@ -29,7 +29,7 @@ TOOLS = [{"name": "review",
 
 def call(name, arguments):
     if name == "agents":
-        return review.to_text(*agents.audit(arguments["target"]))
+        return agents.report(arguments["target"])
     if name == "advisories":
         return advisories.check(arguments["target"])
     if name == "draft":
