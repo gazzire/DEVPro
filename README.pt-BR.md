@@ -235,3 +235,7 @@ Uma nota de 0 a 100 e os cinco problemas que mais tiram ponto. Só conta o que a
 ```
 python -m devpro C:\path\to\project --score
 ```
+
+## Erros de lógica em Python
+
+A revisão também aponta laço `while` que não tem como terminar e função que devolve valor num caminho e nada no outro.
