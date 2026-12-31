@@ -2,14 +2,14 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, endpoints, env, exists, export, hook, jsonl, leftovers, newdeps, pins, pr, prtext, public, review, risk, score, testruns, versions
+from . import __version__, advisories, agents, api, big, buildlog, deps, docs, draft, endpoints, env, exists, export, hook, jsonl, langs, leftovers, newdeps, pins, pr, prtext, public, review, risk, score, testruns, versions
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.exists or args.versions or args.env or args.routes or args.pr_text or args.jsonl or args.log or args.score):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk or args.pr or args.prs or args.exists or args.versions or args.env or args.langs or args.routes or args.pr_text or args.jsonl or args.log or args.score):
         raise ValueError("--format vale para a revisão, --agents, --docs, --leftovers e --big")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
@@ -55,6 +55,8 @@ def _report(args):
         return prtext.write(args.target, args.pr_text)
     if args.routes:
         return endpoints.check(args.target)
+    if args.langs:
+        return langs.check(args.target)
     if args.deps:
         return deps.to_text(*deps.packages(args.target))
     return SHAPES.get(args.format, review.to_text)(*review.review(args.target, args.changes))
@@ -101,6 +103,7 @@ def main(argv=None):
     parser.add_argument("--pr-text", nargs="?", const="main", metavar="BASE",
                         help="título e descrição do pedido a partir da mudança desde BASE (padrão: main)")
     parser.add_argument("--routes", action="store_true", help="lista os endereços, os sem login e as funções sem explicação")
+    parser.add_argument("--langs", action="store_true", help="compara os textos em inglês e português: o que falta e marcadores trocados")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):

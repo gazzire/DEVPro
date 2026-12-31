@@ -46,3 +46,7 @@ A revisão aponta laço sem fim e retorno faltando. Leia o código antes de afir
 ## Endereços
 
 `python -m devpro <pasta> --routes`: lista os endereços e os sem login. Confira no código antes de afirmar que está aberto.
+
+## Dois idiomas
+
+`python -m devpro <pasta> --langs`: diferenças entre inglês e português.

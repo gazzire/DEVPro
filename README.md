@@ -279,3 +279,11 @@ python -m devpro C:\path\to\project --routes
 ## Tests that cannot fail
 
 The review points out a Python test that checks nothing, or checks something that is always true.
+
+## English and Portuguese
+
+Compares README pairs and translation files (.json, .arb): missing keys, broken placeholders, empty texts.
+
+```
+python -m devpro C:\path\to\project --langs
+```

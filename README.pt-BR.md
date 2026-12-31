@@ -279,3 +279,11 @@ python -m devpro C:\path\to\project --routes
 ## Testes que nunca falham
 
 A revisão aponta teste em Python sem conferência, ou conferindo algo que é sempre verdadeiro.
+
+## Inglês e português
+
+Compara os pares de README e os arquivos de tradução (.json, .arb): chaves que faltam, marcadores quebrados e textos vazios.
+
+```
+python -m devpro C:\path\to\project --langs
+```
