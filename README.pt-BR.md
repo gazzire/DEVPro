@@ -121,3 +121,11 @@ A mesma conferência vale para Node com Express (`app.post`, `router.delete`...)
 ## Consultas lentas
 
 Avisa consulta ao banco repetida dentro de laço (Python e JavaScript).
+
+## Comparar rodadas de teste
+
+```powershell
+python -m devpro --compare-tests antes.xml agora.xml
+```
+
+Lê dois relatórios JUnit XML (`pytest --junitxml=agora.xml`) e lista falhas novas, testes que passaram a ser pulados, casos que sumiram e os que voltaram a passar. Nenhum teste é rodado.

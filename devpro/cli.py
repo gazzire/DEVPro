@@ -2,15 +2,17 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, deps, docs, draft, export, pins, public, review
+from . import __version__, advisories, agents, deps, docs, draft, export, pins, public, review, testruns
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.format and (args.github or args.draft or args.advisories or args.deps or args.pin):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.pin):
         raise ValueError("--format vale para a revisão, --agents e --docs")
+    if args.compare_tests:
+        return testruns.compare(*args.compare_tests)
     if args.github:
         return public.look(args.github)
     if args.pin:
@@ -45,6 +47,7 @@ def main(argv=None):
                         help="guarda como os arquivos estão, para o --agents avisar o que mudar")
     parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão, --agents e --docs)")
     parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
+    parser.add_argument("--compare-tests", nargs=2, metavar=("ANTES", "AGORA"), help="compara dois relatórios de teste (JUnit XML)")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
