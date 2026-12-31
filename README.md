@@ -155,3 +155,7 @@ python -m devpro C:\path\to\project --risk main
 ```
 
 Says high, medium or low risk and why: serious findings, login, automation, server or database files, new libraries, size. It does not replace reading the code.
+
+## Screen problems
+
+In HTML and Vue files the review also warns about images without `alt`, buttons and links without a name, page without language, blocked zoom and `tabindex` above zero.
