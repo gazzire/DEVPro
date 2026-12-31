@@ -267,3 +267,11 @@ python -m devpro C:\path\to\project --pr-text main
 ## Segredo que vai ao navegador
 
 A revisão avisa quando uma variável com prefixo público (`VITE_`, `NEXT_PUBLIC_`, `REACT_APP_`, `EXPO_PUBLIC_`, `NUXT_PUBLIC_`, `PUBLIC_`) tem nome de segredo, senha ou chave de serviço: o valor dela é copiado para a página.
+
+## Endereços e funções sem explicação
+
+Lista cada endereço Flask, FastAPI e Express, diz quais não mostram sinal de login e aponta funções públicas sem docstring.
+
+```
+python -m devpro C:\path\to\project --routes
+```

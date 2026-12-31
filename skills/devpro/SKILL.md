@@ -42,3 +42,7 @@ A revisão aponta laço sem fim e retorno faltando. Leia o código antes de afir
 ## Texto do pedido
 
 `python -m devpro <pasta> --pr-text main`: rascunho de título e descrição. Revise o que muda para quem usa antes de publicar.
+
+## Endereços
+
+`python -m devpro <pasta> --routes`: lista os endereços e os sem login. Confira no código antes de afirmar que está aberto.
