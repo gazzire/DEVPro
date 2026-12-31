@@ -255,6 +255,15 @@ Puts equal failures together and says which line to read first, plus skipped and
 python -m devpro --log build.log
 ```
 
+## Shorter command output
+
+Repeated lines become one and a very long output keeps the start, the end and the failures, so an assistant spends fewer tokens. Credentials are hidden. Use `-` to read from another command.
+
+```
+python -m devpro --short output.txt
+npm test 2>&1 | python -m devpro --short -
+```
+
 ## Errors of a JSONL log
 
 The five most frequent error codes and the first line of each one.

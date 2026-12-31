@@ -255,6 +255,15 @@ Junta as falhas iguais e diz qual linha ler primeiro, além do que foi pulado ou
 python -m devpro --log build.log
 ```
 
+## Saída curta de um comando
+
+Linhas repetidas viram uma e uma saída muito longa fica com o começo, o fim e as falhas, para o assistente gastar menos tokens. Senhas ficam ocultas. Use `-` para receber de outro comando.
+
+```
+python -m devpro --short saida.txt
+npm test 2>&1 | python -m devpro --short -
+```
+
 ## Erros de um registro JSONL
 
 Os cinco códigos de erro mais repetidos e a primeira linha de cada um.
