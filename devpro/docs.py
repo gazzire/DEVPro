@@ -195,13 +195,18 @@ QUOTED = re.compile(r"""["'`](--[A-Za-z][\w-]*)""")
 
 @lru_cache(maxsize=1)
 def programs(known, root):
-    """({option written in the code}, {option declared with argparse: (file, line)})."""
-    written, declared = {"--help", "--version"}, {}
+    """({option written in the code}, {option declared with argparse: (file, line)}).
+
+    The first is None when a program was too big to read: then no option can be called unknown."""
+    written, declared, left = {"--help", "--version"}, {}, False
     for name in sorted(known):
         suffix = Path(name).suffix
         if suffix not in (".py", ".js", ".mjs", ".cjs", ".ts") or re.search(r"(^|/)tests?(/|_)|\.test\.", name):
             continue
         try:
+            if (root / name).stat().st_size > review.LIMIT:
+                left = True
+                continue
             text = (root / name).read_text(encoding="utf-8-sig")
             written.update(QUOTED.findall(text))
             nodes = ast.walk(ast.parse(text)) if suffix == ".py" else []
@@ -214,7 +219,7 @@ def programs(known, root):
                         declared.setdefault(arg.value, (name, node.lineno))
         except (OSError, ValueError, SyntaxError, RecursionError):
             continue
-    return written, declared
+    return None if left else written, declared
 
 
 def local(page, found, part):
@@ -228,6 +233,8 @@ def local(page, found, part):
 
 def option_rules(root, page, text, known):
     written, _ = programs(known, root)
+    if written is None:
+        return
     found = endings(known)
     for number, command in commands(text):
         for part in re.split(r"&&|\|\||[;|]", command):
