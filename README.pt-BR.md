@@ -69,4 +69,4 @@ As regras não acham erro de lógica: a [skill](skills/devpro/SKILL.md) faz o as
 python -m devpro C:\path\to\project --docs
 ```
 
-Compara os arquivos `.md` com o projeto: links quebrados e arquivos ou pastas que não existem mais. Links da internet não são abertos.
+Compara os arquivos `.md` com o projeto: links quebrados e arquivos ou pastas que não existem mais, e comandos (`python`, `node`, `npm run`) que apontam para o nada. Links da internet não são abertos.

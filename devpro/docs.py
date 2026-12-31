@@ -1,6 +1,8 @@
 """Compare the documentation (.md) with the files of the project. Nothing is run and nothing is downloaded."""
+import json
 import os
 import re
+import sys
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -58,7 +60,69 @@ def name_rules(root, page, text, known):
                 yield number, "baixa", f"Arquivo ou pasta citado que não existe: {word}", "Atualize o nome ou tire a citação"
 
 
-RULES = [link_rules, name_rules]
+TOOLS = {"pip", "pytest", "pipx", "build", "twine", "black", "ruff", "mypy", "coverage", "streamlit", "flask", "uvicorn", "django"}
+PYTHON = re.compile(r"(?:^|[\s;&|])(?:python3?|py)\s+(?:-m\s+([A-Za-z_][\w.]*)|([\w.\\/\-]+\.py)\b)")
+NODE = re.compile(r"(?:^|[\s;&|])node\s+([\w.\\/\-]+\.[cm]?js)\b")
+NPM = re.compile(r"(?:^|[\s;&|])npm\s+run\s+([\w:.\-]+)")
+
+
+def commands(text):
+    """(number, command line): lines of code blocks and pieces of inline code."""
+    for number, line, inside in lines(text):
+        if "devpro: ok" not in line:
+            for part in [line] if inside else INLINE.findall(line):
+                yield number, part
+
+
+def exists(page, known, path):
+    """A file named in a command: an absolute path belongs to the reader's computer and is not judged."""
+    path = path.replace("\\", "/")
+    if re.match(r"[A-Za-z]:|/|~", path):
+        return True
+    name = path.removeprefix("./")
+    return (page.parent / name).exists() or any(k == name or k.endswith("/" + name) for k in known)
+
+
+def scripts(known, root):
+    found = set()
+    for name in known:
+        if name == "package.json" or name.endswith("/package.json"):
+            try:
+                found.update(json.loads((root / name).read_text(encoding="utf-8-sig")).get("scripts", {}))
+            except (OSError, ValueError, AttributeError, TypeError):
+                return None
+    return found
+
+
+def libraries(known, root):
+    """Text of the files that declare libraries, to accept python -m of a dependency."""
+    text = ""
+    for name in known:
+        if re.search(r"(^|/)(requirements[^/]*\.txt|pyproject\.toml|Pipfile|setup\.py)$", name):
+            text += (root / name).read_text(encoding="utf-8", errors="replace").lower()
+    return text
+
+
+def command_rules(root, page, text, known):
+    npm, needed = scripts(known, root), libraries(known, root)
+    for number, command in commands(text):
+        missing = []
+        for module, script in PYTHON.findall(command):
+            if script and not exists(page, known, script):
+                missing.append(script)
+            top = module.split(".")[0]
+            if module and top not in sys.stdlib_module_names and top not in TOOLS and top.lower() not in needed:
+                path = module.replace(".", "/")
+                if not exists(page, known, path + ".py") and not exists(page, known, path):
+                    missing.append("-m " + module)
+        missing += [script for script in NODE.findall(command) if not exists(page, known, script)]
+        if npm is not None:
+            missing += ["npm run " + name for name in NPM.findall(command) if name not in npm]
+        for item in missing:
+            yield number, "média", f"Comando citado que não existe no projeto: {item}", "Atualize o comando"
+
+
+RULES = [link_rules, name_rules, command_rules]
 
 
 def pages(root):
