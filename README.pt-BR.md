@@ -147,3 +147,11 @@ python -m devpro C:\path\to\project --new-deps main
 ```
 
 Lista as bibliotecas incluídas ou com versão trocada desde `main` (arquivos de trava e `package.json`).
+
+## Risco de uma mudança
+
+```powershell
+python -m devpro C:\path\to\project --risk main
+```
+
+Diz risco alto, médio ou baixo e o porquê: apontamentos graves, arquivos de login, automação, servidor ou banco, bibliotecas novas, tamanho. Não substitui ler o código.

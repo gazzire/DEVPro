@@ -147,3 +147,11 @@ python -m devpro C:\path\to\project --new-deps main
 ```
 
 Lists libraries added or moved to another version since `main` (lock files and `package.json`).
+
+## Risk of a change
+
+```powershell
+python -m devpro C:\path\to\project --risk main
+```
+
+Says high, medium or low risk and why: serious findings, login, automation, server or database files, new libraries, size. It does not replace reading the code.

@@ -2,14 +2,14 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, deps, docs, draft, export, newdeps, pins, public, review, testruns
+from . import __version__, advisories, agents, api, deps, docs, draft, export, newdeps, pins, public, review, risk, testruns
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
 
 
 def _report(args):
-    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps):
+    if args.format and (args.github or args.draft or args.advisories or args.deps or args.compare_tests or args.api or args.pin or args.new_deps or args.risk):
         raise ValueError("--format vale para a revisão, --agents e --docs")
     if args.compare_tests:
         return testruns.compare(*args.compare_tests)
@@ -29,6 +29,8 @@ def _report(args):
         return SHAPES.get(args.format, docs.to_text)(*docs.check(args.target))
     if args.new_deps:
         return newdeps.to_text(newdeps.compare(args.target, args.new_deps))
+    if args.risk:
+        return risk.to_text(*risk.assess(args.target, args.risk))
     if args.deps:
         return deps.to_text(*deps.packages(args.target))
     return SHAPES.get(args.format, review.to_text)(*review.review(args.target, args.changes))
@@ -51,6 +53,8 @@ def main(argv=None):
                         help="guarda como os arquivos estão, para o --agents avisar o que mudar")
     parser.add_argument("--new-deps", nargs="?", const="HEAD", metavar="BASE",
                         help="bibliotecas novas ou com versão trocada desde BASE")
+    parser.add_argument("--risk", nargs="?", const="HEAD", metavar="BASE",
+                        help="risco da mudança desde BASE: alto, médio ou baixo, com os motivos")
     parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão, --agents e --docs)")
     parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
     parser.add_argument("--compare-tests", nargs=2, metavar=("ANTES", "AGORA"), help="compara dois relatórios de teste (JUnit XML)")
