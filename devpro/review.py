@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from devpro import actions, ai, auth, cpp, java, logic, loops, php, powershell, screen
+from devpro import actions, ai, auth, cpp, java, logic, loops, php, powershell, screen, weak
 from devpro.parsed import parse
 
 
@@ -147,6 +147,7 @@ def check(text, suffix):
         found += ai.load_python(text)
         found += loops.python_rules(text)
         found += logic.python_rules(text)
+        found += weak.python_rules(text)
     elif suffix in (".yml", ".yaml") and actions.is_workflow(text):
         found += actions.rules(text)
     elif suffix in (".ps1", ".psm1"):

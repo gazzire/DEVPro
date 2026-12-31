@@ -294,3 +294,7 @@ python -m devpro C:\path\to\project --pairs main
 ```
 
 Reads the git history and warns when a file that usually changes with the ones you touched was left out. With no change, it lists the strongest pairs.
+
+## Tests that cannot fail
+
+The review points out a Python test that checks nothing, or checks something that is always true.

@@ -294,3 +294,7 @@ python -m devpro C:\caminho\do\projeto --pairs main
 ```
 
 Lê o histórico do git e avisa quando ficou de fora um arquivo que costuma mudar junto com os que você mexeu. Sem mudança, lista os pares mais fortes.
+
+## Testes que nunca falham
+
+A revisão aponta teste em Python sem conferência, ou conferindo algo que é sempre verdadeiro.
