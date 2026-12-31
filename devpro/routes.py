@@ -28,3 +28,16 @@ def python_routes(tree, text):
                 methods = {verb}
             first = min([d.lineno for d in node.decorator_list])
             yield mark.lineno, methods, path, "\n".join(text.splitlines()[first - 1:node.end_lineno])
+
+
+EXPRESS = re.compile(r"""^\s*(?:app|router|server|api)\.(get|post|put|patch|delete)\(\s*["'`](/[^"'`]*)["'`]""")
+GLOBAL_JS = re.compile(r"(?i)\.use\([^)\n]*(auth|jwt|passport|session|protect|login)")
+
+
+def express_routes(text):
+    """(line, methods, path, code of the route up to the next one)."""
+    lines = text.splitlines()
+    found = [(number, match) for number, line in enumerate(lines) if (match := EXPRESS.match(line))]
+    for position, (number, match) in enumerate(found):
+        end = found[position + 1][0] if position + 1 < len(found) else len(lines)
+        yield number + 1, {match.group(1)}, match.group(2), "\n".join(lines[number:min(end, number + 30)])

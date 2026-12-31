@@ -90,3 +90,5 @@ The review (or `--docs`) as JSON: severity, file, line, problem and fix of each 
 ## Login
 
 In Python (Flask and FastAPI), warns about addresses that save or delete with no sign of checking who is logged in. It is a suspicion: confirm in the code.
+
+The same check works in Node with Express (`app.post`, `router.delete`...).

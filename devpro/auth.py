@@ -19,3 +19,13 @@ def python_rules(text):
         rest = body.replace(repr(path), "").replace(f'"{path}"', "")
         if methods & routes.WRITES and not routes.OPEN.search(path) and not routes.AUTH.search(rest):
             yield line, "média", PROBLEM, FIX
+
+
+def node_rules(text):
+    if "express" not in text.lower() and "router." not in text:
+        return
+    if routes.GLOBAL_JS.search(text):
+        return
+    for line, methods, path, body in routes.express_routes(text):
+        if methods & routes.WRITES and not routes.OPEN.search(path) and not routes.AUTH.search(body.replace(path, "")):
+            yield line, "média", PROBLEM, FIX
