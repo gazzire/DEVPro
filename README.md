@@ -275,3 +275,7 @@ Lists every Flask, FastAPI and Express address, says which ones show no sign of 
 ```
 python -m devpro C:\path\to\project --routes
 ```
+
+## Tests that cannot fail
+
+The review points out a Python test that checks nothing, or checks something that is always true.

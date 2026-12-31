@@ -275,3 +275,7 @@ Lista cada endereço Flask, FastAPI e Express, diz quais não mostram sinal de l
 ```
 python -m devpro C:\path\to\project --routes
 ```
+
+## Testes que nunca falham
+
+A revisão aponta teste em Python sem conferência, ou conferindo algo que é sempre verdadeiro.
