@@ -263,3 +263,11 @@ Título e descrição a partir dos commits e arquivos do ramo, com o risco e os 
 ```
 python -m devpro C:\path\to\project --pr-text main
 ```
+
+## Endereços e funções sem explicação
+
+Lista cada endereço Flask, FastAPI e Express, diz quais não mostram sinal de login e aponta funções públicas sem docstring.
+
+```
+python -m devpro C:\path\to\project --routes
+```
