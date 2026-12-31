@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import __version__, advisories, agents, api, deps, docs, draft, export, newdeps, pins, public, review, risk, testruns
+from . import __version__, advisories, agents, api, deps, docs, draft, export, hook, newdeps, pins, public, review, risk, testruns
 
 
 SHAPES = {"json": export.to_json, "sarif": export.to_sarif}
@@ -55,6 +55,8 @@ def main(argv=None):
                         help="bibliotecas novas ou com versão trocada desde BASE")
     parser.add_argument("--risk", nargs="?", const="HEAD", metavar="BASE",
                         help="risco da mudança desde BASE: alto, médio ou baixo, com os motivos")
+    parser.add_argument("--staged", action="store_true", help="confere o que vai no próximo commit; para se for grave")
+    parser.add_argument("--hook", action="store_true", help="instala essa conferência antes de cada commit")
     parser.add_argument("--format", choices=("json", "sarif"), help="relatório em JSON ou SARIF (revisão, --agents e --docs)")
     parser.add_argument("--out", metavar="ARQUIVO", help="salva o relatório em um arquivo novo")
     parser.add_argument("--compare-tests", nargs=2, metavar=("ANTES", "AGORA"), help="compara dois relatórios de teste (JUnit XML)")
@@ -64,6 +66,13 @@ def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
+        if args.hook:
+            print(hook.install(args.target))
+            return 0
+        if args.staged:
+            found = hook.staged(args.target)
+            print(hook.to_text(found))
+            return 1 if found else 0
         report = _report(args)
         if args.out:
             with open(args.out, "x", encoding="utf-8") as file:  # never writes over an existing file

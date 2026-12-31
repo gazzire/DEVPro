@@ -159,3 +159,11 @@ Says high, medium or low risk and why: serious findings, login, automation, serv
 ## Screen problems
 
 In HTML and Vue files the review also warns about images without `alt`, buttons and links without a name, page without language, blocked zoom and `tabindex` above zero.
+
+## Check before every commit
+
+```powershell
+python -m devpro C:\path\to\project --hook
+```
+
+Installs a git hook that stops a commit carrying an exposed key or another serious problem. An existing hook is never replaced. `--staged` runs the same check by hand.
