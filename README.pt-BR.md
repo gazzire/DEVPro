@@ -270,6 +270,7 @@ Agrupa as bibliotecas pelo que a licença exige: abrir o seu código, abrir o qu
 
 ```
 python -m devpro pasta/do/projeto --licenses
+python -m devpro lancamento.zip --licenses    # quais avisos faltam no pacote
 ```
 
 ## Erros de um registro JSONL

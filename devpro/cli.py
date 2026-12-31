@@ -56,7 +56,8 @@ def _report(args):
     if args.short:
         return shorten.check(args.short)
     if args.licenses:
-        return licenses.check(args.target)
+        is_package = args.target.lower().endswith(licenses.ARCHIVES)
+        return licenses.package(args.target) if is_package else licenses.check(args.target)
     if args.jsonl:
         return jsonl.check(args.jsonl)
     if args.pr_text:

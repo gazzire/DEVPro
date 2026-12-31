@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from devpro import licenses
@@ -28,6 +29,22 @@ class LicensesTest(unittest.TestCase):
             report = licenses.check(folder)
         self.assertEqual([(i[1], i[0]) for i in found], [("preso", licenses.STRONG), ("livre", licenses.FREE), ("minha-lib", licenses.FREE)])
         self.assertIn("não tem arquivo LICENSE", report)
+
+
+class PackageTest(unittest.TestCase):
+    def test_missing_notices_in_a_release(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "app.zip")
+            with zipfile.ZipFile(path, "w") as archive:
+                for name in ("app/LICENSE", "app/main.js", "app/node_modules/a/index.js", "app/node_modules/a/LICENSE.md",
+                             "app/node_modules/@x/b/index.js", "app/vendor/c/c.py", "app/pkg-1.0.dist-info/licenses/LICENSE"):
+                    archive.writestr(name, "x")
+            report = licenses.package(path)
+        self.assertIn("próprio projeto: tem", report)
+        self.assertIn("app/node_modules/@x/b\n", report)
+        self.assertIn("app/vendor/c\n", report)
+        self.assertNotIn("node_modules/a", report)
+        self.assertNotIn("dist-info\n", report)
 
 
 if __name__ == "__main__":
