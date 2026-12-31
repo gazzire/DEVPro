@@ -26,6 +26,7 @@ class LeftoversTest(unittest.TestCase):
         self.write("app.py", "todo = []  # todo o conteúdo\nA = 'http://example.com'  # devpro: ok\n")
         self.write("tests/test_a.py", "# TODO\n")
         self.write(".env.example", "KEY=CHANGEME\n")
+        self.write("testes.py", "# TODO\n")
         self.assertEqual(leftovers.check(self.root)[0], [])
 
 

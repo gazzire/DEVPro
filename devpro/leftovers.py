@@ -7,7 +7,7 @@ from devpro import docs, review, stubs
 
 TEXT = {".py", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx", ".vue", ".html", ".htm", ".css", ".php",
         ".java", ".kt", ".ps1", ".bat", ".sh", ".md", ".txt", ".json", ".toml", ".yml", ".yaml", ".xml"}
-SAMPLE = re.compile(r"(^|/)(tests?|__tests__|fixtures|examples?)/|(^|/)test_|[._](test|spec)\.|example|sample|(^|/)package-lock\.json$")
+SAMPLE = re.compile(r"(^|/)(tests?|__tests__|fixtures|examples?)/|(^|/)(test_|testes?[._])|[._](test|spec)\.|example|sample|(^|/)package-lock\.json$")
 RULES = [
     ("média", re.compile(r"(?:#|//|/\*|<!--|^\s*\*|^\s*(?:rem|::))\s*(?:TODO|FIXME|XXX|HACK)\b"),
      "Pendência anotada no código", "Resolva ou registre como tarefa"),
