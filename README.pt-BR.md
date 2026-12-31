@@ -30,6 +30,7 @@ Confere o que um assistente obedece ou roda. Aponta:
 - caracteres invisíveis que escondem uma ordem.
 - ordens para largar as regras ou agir sem contar ao usuário, mesmo em comentário escondido.
 - comandos que baixam e já executam, comandos embaralhados, apagar tudo, leitura de chaves guardadas e endereços usados para levar dados.
+- configuração MCP arriscada: abre pelo terminal, pacote sem versão fixa, http sem proteção, ferramenta que roda sem pedir.
 
 ## Bibliotecas
 
