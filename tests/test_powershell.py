@@ -50,6 +50,7 @@ class PowerShell(unittest.TestCase):
         self.check("não conseguiu ler", ["function a {\n  Write-Host 'oi'\n"], ["function a { Write-Host 'ação' }"])
         found = list(powershell.syntax("$a = 1\n$b = (\n"))
         self.assertEqual(len(found), 1)
+        self.assertEqual(list(powershell.syntax("$a = @{\n__ARQUIVOS__\n}\n")), [])
 
 
 if __name__ == "__main__":

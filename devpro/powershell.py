@@ -126,6 +126,8 @@ def empty_catch(code, bare):
 
 # ParseInput only reads; "using module", "using assembly" and DSC would load other files
 LOADS = re.compile(r"(?im)^\s*(?:using\s+(?:module|assembly)\b|configuration\s+\w)")
+# a template: a line that is only __NAME__ is filled in later
+TEMPLATE = re.compile(r"(?m)^\s*__[A-Z_]+__\s*$")
 PARSE = ("$s=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd()));$t=$null;$e=$null;"
          "[void][System.Management.Automation.Language.Parser]::ParseInput($s,[ref]$t,[ref]$e);"
          "if($e){$e[0].Extent.StartLineNumber}")
@@ -137,7 +139,7 @@ def shell():
 
 def syntax(text):
     program = shell()
-    if not program or LOADS.search(text):
+    if not program or LOADS.search(text) or TEMPLATE.search(text):
         return
     try:
         done = subprocess.run([program, "-NoProfile", "-NonInteractive", "-Command", PARSE],
