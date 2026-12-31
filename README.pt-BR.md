@@ -264,6 +264,14 @@ python -m devpro --short saida.txt
 npm test 2>&1 | python -m devpro --short -
 ```
 
+## Licenças das bibliotecas
+
+Agrupa as bibliotecas pelo que a licença exige: abrir o seu código, abrir o que mudar na biblioteca, manter o aviso, ou não identificada. Lê só o que está no disco. Não é parecer jurídico.
+
+```
+python -m devpro pasta/do/projeto --licenses
+```
+
 ## Erros de um registro JSONL
 
 Os cinco códigos de erro mais repetidos e a primeira linha de cada um.
