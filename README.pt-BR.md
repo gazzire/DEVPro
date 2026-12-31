@@ -18,7 +18,7 @@ Acha chaves e senhas escritas no código. A linha com `devpro: ok` é aceita.
 - `--changes` olha só o que mudou desde o último commit; `--changes main`, o ramo todo.
 - Sites (JS, TS, HTML, Vue): XSS, SQL montado com texto, `eval`, certificado desligado, `debugger`.
 - PHP e WordPress: injeção de SQL, saída sem limpar (XSS), gravação sem nonce (CSRF), REST e AJAX sem conferir permissão, envio de arquivo sem conferir o tipo.
-- GitHub Actions: ação de terceiro sem commit fixo, `write-all`, falta de `permissions`, `secrets: inherit`.
+- GitHub Actions: ação de terceiro sem commit fixo, `write-all`, falta de `permissions`, `secrets: inherit`, texto de fora dentro de comando (injeção), `pull_request_target` rodando código de quem mandou, download rodado direto, máquina própria em pedidos.
 
 ## Skills e MCP
 

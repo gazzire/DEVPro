@@ -38,6 +38,29 @@ class Permissions(Actions):
     def test_other_yaml_is_left_alone(self):
         self.assertEqual(problems("services:\n  web:\n    uses: someone/x@v1\n"), [])
 
+class Attacks(Actions):
+    def test_injection(self):
+        bad = "${{ github.event.issue.title }}"
+        self.check("injeção",
+                   [step(f"run: echo {bad}"), workflow(f"    steps:\n      - run: |\n          echo ok\n          echo {bad}\n"),
+                    step("run: git checkout ${{ github.head_ref }}")],
+                   [workflow(f"    steps:\n      - env:\n          T: {bad}\n        run: echo \"$T\"\n"),
+                    step("run: echo ${{ github.event.number }} ${{ matrix.os }}"),
+                    workflow(f"    steps:\n      - run: |\n          echo ok\n        name: {bad}\n")])
+
+    def test_pull_request_target(self):
+        ref = "    steps:\n      - uses: actions/checkout@v5\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n"
+        self.check("pull_request_target",
+                   [workflow(ref, on="on: pull_request_target")], [workflow(ref, on="on: pull_request")])
+
+    def test_download_and_run(self):
+        self.check("sem conferir", [step("run: curl -s https://x.sh | sh"), step("run: irm https://x.ps1 | iex")],
+                   [step("run: curl -s https://x/y.json | jq ."), step("run: curl -o a.sh https://x.sh")])
+
+    def test_own_machine(self):
+        own = workflow("", on="on: pull_request").replace("ubuntu-latest", "self-hosted")
+        self.check("self-hosted", [own], [own.replace("on: pull_request", "on: push")])
+
 
 if __name__ == "__main__":
     unittest.main()
