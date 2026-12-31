@@ -234,7 +234,31 @@ def silent(root, known, texts):
             yield "baixa", name, line, f"Opção do programa sem explicação na documentação: {option}", "Explique a opção no LEIA-ME"
 
 
-RULES = [link_rules, anchor_rules, name_rules, command_rules, option_rules]
+def section_rules(root, page, text, known):
+    """A title written twice under the same parent, and a title with nothing under it."""
+    seen, path, open_title = {}, [], None
+    for number, line, inside in lines(text):
+        heading = None if inside else HEADING.match(line)
+        if not heading:
+            if line.strip():
+                open_title = None
+            continue
+        level = len(line.lstrip()) - len(line.lstrip().lstrip("#"))
+        if open_title and level <= open_title[1]:
+            yield open_title[0], "baixa", f"Seção vazia: {open_title[2]}", "Escreva o texto ou tire o título"
+        title = heading.group(1)
+        path = [p for p in path if p[0] < level]
+        key = (tuple(p[1] for p in path), level, title.lower())
+        if key in seen:
+            yield number, "baixa", f"Título repetido: {title} (já na linha {seen[key]})", "Junte as duas partes ou mude o nome"
+        seen.setdefault(key, number)
+        path.append((level, title.lower()))
+        open_title = None if "devpro: ok" in line else (number, level, title)
+    if open_title:
+        yield open_title[0], "baixa", f"Seção vazia: {open_title[2]}", "Escreva o texto ou tire o título"
+
+
+RULES = [link_rules, anchor_rules, name_rules, command_rules, option_rules, section_rules]
 
 
 def pages(root):
