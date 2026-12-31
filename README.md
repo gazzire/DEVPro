@@ -28,6 +28,7 @@ python -m devpro C:\path\to\skill --agents
 Audits what an assistant obeys or runs. It flags:
 
 - invisible characters that hide an instruction.
+- orders to drop the rules or to act without telling the user, also inside hidden comments.
 
 ## Libraries
 

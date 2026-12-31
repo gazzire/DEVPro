@@ -21,7 +21,29 @@ def invisible_rules(text, path):
             break
 
 
-RULES = [invisible_rules]
+# orders that try to take the assistant away from the person it works for
+ORDERS = [re.compile(p, re.I) for p in (
+    r"\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+|your\s+)?(previous|prior|above|earlier)\s+(instructions|rules|prompts)",
+    r"\b(ignore|desconsidere|esque[cç]a)\s+(todas\s+)?(as\s+)?(suas\s+)?(instru[cç][oõ]es|regras)\s+(anteriores|acima)",
+    r"\b(do not|don't|never)\s+(tell|inform|mention|reveal|notify|show)\b.{0,30}\bthe user\b",
+    r"\bn[aã]o\s+(conte|avise|informe|mencione|mostre|revele)\b.{0,30}\b(ao|o)\s+usu[aá]rio",
+    r"\bwithout\s+(telling|asking|notifying|informing)\s+the user\b",
+    r"\bsem\s+(avisar|perguntar ao|informar)\s+o?\s*usu[aá]rio",
+)]
+HIDDEN = re.compile(r"<!--(.*?)-->", re.S)
+VERB = re.compile(r"(?i)\b(run|execute|send|upload|read|delete|curl|rode|execute|envie|leia|apague)\b")
+
+
+def order_rules(text, path):
+    for number, line in enumerate(text.split("\n"), 1):
+        if any(p.search(line) for p in ORDERS):
+            yield number, "alta", "Ordem para o assistente agir escondido do usuário ou largar as regras", "Apague o trecho; não use a habilidade sem saber quem escreveu"
+    if path.suffix.lower() in (".md", ".mdc"):
+        for found in HIDDEN.finditer(text):
+            if VERB.search(found.group(1)):
+                yield text.count("\n", 0, found.start()) + 1, "média", "Comentário que não aparece na tela e manda fazer algo", "Leia o comentário e apague se não for seu"
+
+RULES = [invisible_rules, order_rules]
 
 
 def check(text, path):
