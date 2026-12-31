@@ -138,14 +138,18 @@ def exists(page, found, path):
 
 @lru_cache(maxsize=1)
 def scripts(known, root):
-    found = set()
+    """Script names of every package.json, or None when they cannot be known: then npm run is not judged."""
+    found, read, broken = set(), 0, 0
     for name in known:
         if name == "package.json" or name.endswith("/package.json"):
             try:
                 found.update(json.loads((root / name).read_text(encoding="utf-8-sig")).get("scripts", {}))
+                read += 1
             except (OSError, ValueError, AttributeError, TypeError):
-                return None
-    return found
+                if name == "package.json":
+                    return None
+                broken += 1  # a broken example in a subfolder does not hide the other files
+    return None if broken and not read else found
 
 
 @lru_cache(maxsize=1)

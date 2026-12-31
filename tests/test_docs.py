@@ -44,6 +44,13 @@ class Files(unittest.TestCase):
         found = problems({"README.md": "`python -m app`\n", "app/__main__.py": "", "requirements.txt/x": ""})
         self.assertEqual(found, [])
 
+    def test_broken_package_json(self):
+        page, good = "`npm run test` `npm run gone`\n", '{"scripts": {"test": "x"}}'
+        found = problems({"README.md": page, "package.json": good, "samples/package.json": "{"})
+        self.assertEqual([f.split(": ", 1)[1] for f in found], ["npm run gone"])
+        self.assertEqual(problems({"README.md": page, "package.json": "{", "web/package.json": good}), [])
+        self.assertEqual(problems({"README.md": page, "web/package.json": "{"}), [])
+
     def test_options(self):
         code = 'p.add_argument("--fast")\np.add_argument("--quiet")\np.add_argument("--x", help=argparse.SUPPRESS)\n'
         found = problems({"README.md": "`python run.py --fast --slow`\n```\npython run.py && git log --oneline\npython -m pip install --upgrade x\n```\n",
