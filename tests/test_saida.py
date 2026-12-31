@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,3 +25,10 @@ class Save(unittest.TestCase):
             goal.write_text("keep", encoding="utf-8")
             self.assertEqual(run(folder, "--out", str(goal))[0], 1)
             self.assertEqual(goal.read_text(encoding="utf-8"), "keep")
+
+    def test_json(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "a.py").write_text("eval(x)\n", encoding="utf-8")
+            report = json.loads(run(folder, "--json")[1])
+            self.assertEqual((report["read"], report["findings"][0]["file"], report["findings"][0]["line"]), (1, "a.py", 1))
+            self.assertEqual(run(folder, "--json", "--deps")[0], 1)
