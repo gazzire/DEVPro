@@ -1,4 +1,4 @@
-![DEVPro](capa-devpro-atomo-forte.gif)
+![DEVPro](capa-devpro-grande.gif)
 
 # DEVPro
 
