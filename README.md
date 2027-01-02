@@ -1,3 +1,5 @@
+![DEVPro](capa-devpro-animado.gif)
+
 # DEVPro
 
 [![Ler em Português](https://img.shields.io/badge/Ler%20em-Portugu%C3%AAs-2ea44f)](README.pt-BR.md)
